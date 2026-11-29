@@ -1,4 +1,4 @@
-import React, {useState, Suspense} from "react";
+import React, {useState, Suspense, useEffect} from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import  DashboardSidebar  from "./DashboardSidebar";
 import { Search } from "lucide-react";
@@ -8,6 +8,7 @@ import { Outlet } from "react-router-dom";
 import NotificationDropdown from "@/components/notifications/NotificationDropdown";
 import NotificationErrorBoundary from "@/components/notifications/NotificationErrorBoundary";
 import { useNavigate,useLocation, Link } from 'react-router-dom';
+import { useAuth } from "../../context/AuthContext";
 import { ChevronRight } from 'lucide-react';
 import { RouteLoadingScreen } from '../RouteLoadingScreen';
 
@@ -68,6 +69,14 @@ const breadcrumbNameMap = {
 const DashboardLayout = () => {
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
+  const { user } = useAuth();
+
+  // Platform admins live in their own portal — never inside an org dashboard
+  useEffect(() => {
+    if (user?.isPlatformAdmin) {
+      navigate("/platform", { replace: true });
+    }
+  }, [user, navigate]);
 
   const handleSearch = (e) => {
     e.preventDefault();

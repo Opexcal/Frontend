@@ -6,6 +6,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 // Layouts
 import AuthLayout from "./components/layout/AuthLayout";
 import  DashboardLayout  from './components/layout/DashboardLayout';
+import  PlatformLayout  from './components/layout/PlatformLayout';
 
 // Keep these as regular imports (small, always needed, or public routes)
 import Landing from "@/pages/Home/Landing";
@@ -163,7 +164,6 @@ function AppRoutes() {
   {/* Documents (all authenticated users; scoped by org/group membership) */}
   <Route path="/documents" element={<Documents />} />
   <Route path="/documents/:id" element={<DocumentViewer />} />
-  <Route path="/platform" element={<PlatformOrgs />} />
 
   {/* Sprints (all authenticated users) */}
   <Route path="/sprints" element={<Sprints />} />
@@ -198,6 +198,12 @@ function AppRoutes() {
   } />
 </Route>
 </Route>
+
+          {/* Platform Admin portal — separate from org dashboard, platform admins only */}
+          <Route element={<ProtectedRoute><PlatformLayout /></ProtectedRoute>}>
+            <Route path="/platform" element={<Navigate to="/platform/orgs" replace />} />
+            <Route path="/platform/orgs" element={<PlatformOrgs />} />
+          </Route>
 
           {/* Catch-all */}
           <Route path="*" element={<NotFound />} />

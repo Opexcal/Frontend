@@ -61,8 +61,8 @@ const stripHtml = (html) => {
 
 // ✅ Fetch notifications - Update transformation
 const fetchNotifications = async () => {
-  if (!user) {
-    console.log('⏸️ Skipping notification fetch - user not logged in');
+  if (!user || user.isPlatformAdmin) {
+    console.log('⏸️ Skipping notification fetch - user not logged in or platform admin');
     return;
   }
 

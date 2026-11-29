@@ -36,8 +36,12 @@ const handleSubmit = async (e) => {
         description: `Logged in as ${userData.name}`,
       });
     
-    // Navigate after short delay
+    // Navigate after short delay — platform admins go to their own portal
     setTimeout(() => {
+      if (userData.isPlatformAdmin) {
+        navigate("/platform", { replace: true });
+        return;
+      }
       const from = location.state?.from?.pathname || "/dashboard";
       navigate(from, { replace: true });
     }, 500);
@@ -61,7 +65,7 @@ const handleSubmit = async (e) => {
 
     useEffect(() => {
     if (!loading && user) {
-      navigate("/dashboard", { replace: true });
+      navigate(user.isPlatformAdmin ? "/platform" : "/dashboard", { replace: true });
     }
   }, [user, loading, navigate]);
 

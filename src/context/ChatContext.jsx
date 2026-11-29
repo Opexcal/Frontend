@@ -63,7 +63,7 @@ export const ChatProvider = ({ children }) => {
 
   // Load conversations
   const refreshConversations = useCallback(async () => {
-    if (!user) return;
+    if (!user || user.isPlatformAdmin) return;
     try {
       setLoadingConversations(true);
       const res = await chatApi.getConversations();
@@ -77,7 +77,7 @@ export const ChatProvider = ({ children }) => {
 
   // Socket lifecycle
   useEffect(() => {
-    if (!user) {
+    if (!user || user.isPlatformAdmin) {
       if (socketRef.current) {
         socketRef.current.disconnect();
         socketRef.current = null;
