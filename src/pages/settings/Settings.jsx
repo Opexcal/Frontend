@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Save, Loader2, CalendarSync, Copy, RefreshCw } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { usersApi } from "@/api/usersApi";
+import { authApi } from "@/api/authApi";
 import apiClient from "@/api/client";
 import { toast } from "sonner";
 
@@ -141,7 +141,7 @@ const handleSaveChanges = async () => {
       })
     };
 
-    await usersApi.update(currentUser.id, updateData);
+    await authApi.updateProfile(updateData);
     
     // ✅ Refresh user data in AuthContext
     await refreshUser();

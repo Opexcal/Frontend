@@ -38,6 +38,13 @@ export const authApi = {
     apiClient.put(`/auth/reset-password/${resetToken}`, data),  // ✅ Fixed: Changed template literal from backticks to regular string
   
   /**
+   * Update own profile (name, password)
+   * @param {Object} data - { name?, currentPassword?, newPassword? }
+   * @returns {Promise} { user }
+   */
+  updateProfile: (data) => apiClient.patch('/auth/profile', data),
+  
+  /**
    * Logout user
    * @returns {Promise}
    */
