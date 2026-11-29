@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import {toast} from 'sonner'; // ✅ CHANGE to sonner toast
 import { tasksApi } from '@/api/taskApi';
 import { usersApi } from '@/api/usersApi';
+import { sprintsApi } from '@/api/sprintsApi';
 import UserMultiSelect from '@/components/UserMultiSelect'; // ✅ ADD this import
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -26,8 +27,10 @@ const CreateTaskForm = ({ onClose }) => {
     description: "",
     assignees: [],
     priority: "",
+    sprintId: "none",
   });
   const [teamMembers, setTeamMembers] = useState([]);
+  const [sprints, setSprints] = useState([]);
   const { user } = useAuth();
 
 // Add this helper to check if user can assign tasks
@@ -51,6 +54,13 @@ useEffect(() => {
   };
   fetchUsers();
 }, [canAssignTasks]); // Add canAssignTasks as dependency
+
+// Fetch sprints for the optional sprint picker (non-blocking)
+useEffect(() => {
+  sprintsApi.list()
+    .then((res) => setSprints((res?.data?.sprints || []).filter((s) => s.status !== 'completed')))
+    .catch(() => setSprints([]));
+}, []);
 
   // ✅ SINGLE handleSubmit function (removed duplicate)
 const handleSubmit = async (e) => {
@@ -87,6 +97,9 @@ const handleSubmit = async (e) => {
     } else {
       // Backend requires at least one assignee; default to "me" for personal tasks.
       taskData.assignees = [user?.id || user?._id].filter(Boolean);
+    }
+    if (formData.sprintId && formData.sprintId !== 'none') {
+      taskData.sprintId = formData.sprintId;
     }
     const response = await tasksApi.createTask(taskData);
     toast.success("Task created", {
@@ -165,6 +178,28 @@ const handleSubmit = async (e) => {
           </PopoverContent>
         </Popover>
       </div>
+
+      {sprints.length > 0 && (
+        <div className="space-y-2">
+          <Label htmlFor="sprint">Sprint (optional)</Label>
+          <Select
+            value={formData.sprintId}
+            onValueChange={(value) => setFormData({ ...formData, sprintId: value })}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="No sprint — normal task" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No sprint — normal task</SelectItem>
+              {sprints.map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  {s.name} ({s.status})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label htmlFor="priority">Priority *</Label>

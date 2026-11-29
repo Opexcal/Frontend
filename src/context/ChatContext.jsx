@@ -201,6 +201,10 @@ export const ChatProvider = ({ children }) => {
       });
     });
 
+    socket.on('sprint:created', () => window.dispatchEvent(new Event('cadence:refresh-sprints')));
+    socket.on('sprint:updated', () => window.dispatchEvent(new Event('cadence:refresh-sprints')));
+    socket.on('sprint:deleted', () => window.dispatchEvent(new Event('cadence:refresh-sprints')));
+
     socket.on('chat:mention', ({ conversationId, message }) => {
       toast.info(`${message?.sender?.name || 'Someone'} mentioned you`, {
         description: message?.content?.slice(0, 80),

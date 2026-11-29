@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   ArrowLeft, Edit, Trash2, Calendar, Clock, User, Users,
   CheckCircle2, AlertCircle, FileText, MessageSquare, History,
-  Plus, CheckSquare
+  Plus, CheckSquare, Zap
 } from "lucide-react";
 import { PriorityBadge } from "@/components/common/PriorityBadge";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -176,6 +176,13 @@ const handleDelete = async () => {
             <div className="flex items-center gap-3 mt-2">
               <PriorityBadge priority={task.priority} />
               <StatusBadge status={task.status} />
+              {task.sprint && (
+                <Link to={`/sprints/${task.sprint.id}`}>
+                  <Badge variant="secondary" className="hover:bg-primary/20 cursor-pointer">
+                    <Zap className="h-3 w-3 mr-1" />{task.sprint.name}
+                  </Badge>
+                </Link>
+              )}
               <Badge variant="outline">
   ID: {task.id || task._id}
 </Badge>
