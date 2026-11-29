@@ -1,10 +1,20 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 const ProtectedRoute = ({ children, allowedRoles = [] }) => {
-  const { user, loading } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
   const location = useLocation();
+  const triedRef = useRef(false);
+
+  // If we landed here with no user (e.g. session cookie exists but the
+  // public landing page skipped the auth check), try once to restore it
+  useEffect(() => {
+    if (!user && !loading && !triedRef.current) {
+      triedRef.current = true;
+      refreshUser?.();
+    }
+  }, [user, loading, refreshUser]);
 
   // Show loading spinner while checking auth
   if (loading) {
