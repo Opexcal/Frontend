@@ -591,7 +591,7 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
 )}
 
 {/* Three Column Layout continues below... */}
-<div className="grid grid-cols-1 lg:grid-cols-[40%_35%_25%] gap-6">
+<div className="grid grid-cols-1 lg:grid-cols-[40%_35%_25%] gap-6 overflow-hidden">
         {/* Left Column */}
         <div className="space-y-6">
           {/* Organization Metrics Chart */}
