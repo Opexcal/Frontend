@@ -591,7 +591,7 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
 )}
 
 {/* Three Column Layout continues below... */}
-<div className="grid grid-cols-1 lg:grid-cols-[40%_35%_25%] gap-6 overflow-hidden">
+<div className="grid grid-cols-1 lg:grid-cols-[40%_35%_25%] gap-6">
         {/* Left Column */}
         <div className="space-y-6">
           {/* Organization Metrics Chart */}
@@ -831,7 +831,7 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
         </div>
 
         {/* Right Column */}
-        <div className="space-y-6">
+        <div className="space-y-6 overflow-y-auto lg:max-h-[calc(100vh-8rem)]">
           {/* Quick Actions */}
           <Card>
             <CardHeader>
