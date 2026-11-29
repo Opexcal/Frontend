@@ -26,7 +26,7 @@ import {
   Plus,
   Clock,
   BarChart3, MessageSquare, Activity, FileText, Zap,
-  ChevronRight,User
+  ChevronRight,User,Shield
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -178,6 +178,22 @@ const showAdminSection = useMemo(
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+
+              {/* Platform admin — cross-org management, no content access */}
+              {user?.isPlatformAdmin && (
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    asChild
+                    isActive={isActive("/platform")}
+                    tooltip="Platform"
+                  >
+                    <Link to="/platform">
+                      <Shield className="h-4 w-4" />
+                      <span>Platform</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              )}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

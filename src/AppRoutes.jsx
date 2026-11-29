@@ -84,6 +84,7 @@ const Chat = lazy(() => import("./pages/chat/Chat"));
 const ActivityFeed = lazy(() => import("./pages/activity/ActivityFeed"));
 const Documents = lazy(() => import("./pages/documents/Documents"));
 const DocumentViewer = lazy(() => import("./pages/documents/DocumentViewer"));
+const PlatformOrgs = lazy(() => import("./pages/platform/PlatformOrgs"));
 const Sprints = lazy(() => import("./pages/sprints/Sprints"));
 const SprintDetail = lazy(() => import("./pages/sprints/SprintDetail"));
 
@@ -162,6 +163,7 @@ function AppRoutes() {
   {/* Documents (all authenticated users; scoped by org/group membership) */}
   <Route path="/documents" element={<Documents />} />
   <Route path="/documents/:id" element={<DocumentViewer />} />
+  <Route path="/platform" element={<PlatformOrgs />} />
 
   {/* Sprints (all authenticated users) */}
   <Route path="/sprints" element={<Sprints />} />
