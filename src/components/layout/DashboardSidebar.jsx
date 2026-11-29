@@ -107,6 +107,11 @@ const showAdminSection = useMemo(
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="p-4">
         <Logo size={collapsed ? "sm" : "md"} showText={!collapsed} />
+        {!collapsed && user?.organization?.name && (
+          <p className="mt-2 px-1 text-xs font-medium text-muted-foreground truncate">
+            {user.organization.name}
+          </p>
+        )}
       </SidebarHeader>
 
       <SidebarContent>
