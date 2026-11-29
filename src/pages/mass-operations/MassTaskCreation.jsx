@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import RecipientSelector from '../../components/RecipientSelector';
 import RichTextEditor from '../../components/RichTextEditor';
 import PreviewModal from '../../components/PreviewModal';
+import { sanitizeHtml } from '../../lib/sanitize';
 import { toast } from "sonner";
 
 
@@ -283,7 +284,7 @@ const MassTaskCreation = () => {
             <div>
               <p className="text-xs font-medium text-gray-500 mb-1">DESCRIPTION</p>
               <div className="border rounded-lg p-3 bg-gray-50 text-sm max-h-40 overflow-y-auto">
-                <div dangerouslySetInnerHTML={{ __html: taskData.description || '<em class="text-gray-400">No description</em>' }} />
+                <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(taskData.description || '<em class="text-gray-400">No description</em>') }} />
               </div>
             </div>
 

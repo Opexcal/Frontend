@@ -127,5 +127,14 @@ export const analyticsApi = {
       console.error('Export event attendance error:', error);
       throw error;
     }
-  }
+  },
+
+  getWorkload: () =>
+    apiClient.get('/analytics/workload'),
+
+  getBurndown: (days = 14) =>
+    apiClient.get('/analytics/burndown', { params: { days } }),
+
+  getMemberPerformance: (userId) =>
+    apiClient.get(`/analytics/member/${userId}`),
 };

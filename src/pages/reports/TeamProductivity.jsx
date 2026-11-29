@@ -20,36 +20,6 @@ import {
 import { analyticsApi } from '@/api';
 import { toast } from 'sonner';
 
-// Mock data
-const mockData = {
-  topPerformers: [
-    { id: "1", name: "Sarah Johnson", completionRate: 95, tasksCompleted: 48, score: 92, avatar: "" },
-    { id: "2", name: "Mike Chen", completionRate: 89, tasksCompleted: 42, score: 88, avatar: "" },
-    { id: "3", name: "Alex Rivera", completionRate: 87, tasksCompleted: 40, score: 85, avatar: "" },
-    { id: "4", name: "Emma Wilson", completionRate: 84, tasksCompleted: 38, score: 82, avatar: "" },
-    { id: "5", name: "David Kim", completionRate: 81, tasksCompleted: 35, score: 79, avatar: "" },
-  ],
-  teamMetrics: [
-    { month: "Aug", productivity: 75, engagement: 78, satisfaction: 82 },
-    { month: "Sep", productivity: 78, engagement: 80, satisfaction: 84 },
-    { month: "Oct", productivity: 82, engagement: 83, satisfaction: 86 },
-    { month: "Nov", productivity: 85, engagement: 85, satisfaction: 88 },
-    { month: "Dec", productivity: 87, engagement: 87, satisfaction: 89 },
-  ],
-  productivityByDepartment: [
-    { department: "Engineering", score: 92, members: 24 },
-    { department: "Product", score: 88, members: 12 },
-    { department: "Marketing", score: 85, members: 18 },
-    { department: "Sales", score: 78, members: 22 },
-  ],
-  overallStats: {
-    averageCompletionRate: 87,
-    totalTasksCompleted: 203,
-    teamEngagement: 87,
-    satisfactionScore: 89,
-  }
-};
-
 const TeamProductivity = () => {
     const [dateRange, setDateRange] = useState("quarter");
   const [departmentFilter, setDepartmentFilter] = useState("all");
@@ -72,8 +42,6 @@ const TeamProductivity = () => {
         analyticsApi.getTeamMetricsTrend(dateRange),
         analyticsApi.getProductivityByDepartment()
       ]);
-
-      console.log('🎯 Top Performers Response:', topPerformers); // ✅ Add this
 
       setData({
         overallStats: productivity.data.overallStats,
@@ -210,7 +178,9 @@ const TeamProductivity = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Satisfaction Score</p>
-                <p className="text-2xl font-semibold mt-1">{data.overallStats.satisfactionScore}</p>
+                <p className="text-2xl font-semibold mt-1">
+                  {data.overallStats.satisfactionScore ?? "—"}
+                </p>
               </div>
               <Award className="h-8 w-8 text-orange-500 opacity-50" />
             </div>

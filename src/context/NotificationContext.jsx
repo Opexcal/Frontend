@@ -39,11 +39,15 @@ const generateActionUrl = (type, relatedId) => {
   const routes = {
     'TASK_ASSIGNED': `/tasks/${relatedId}`,
     'TASK_RESPONSE': `/tasks/${relatedId}`,
+    'TASK_REMINDER': `/tasks/${relatedId}`,
     'EVENT_INVITE': `/events/${relatedId}`,
-    // ✅ MESSAGE and ANNOUNCEMENT don't have action URLs
-    'MESSAGE': null,
+    'EVENT_REMINDER': `/events/${relatedId}`,
+    'EVENT_STARTING': `/events/${relatedId}`,
     'ANNOUNCEMENT': null,
   };
+  if (type === 'MESSAGE') {
+    return relatedId ? `/chat/${relatedId}` : null;
+  }
   return relatedId ? routes[type] : null;
 };
 

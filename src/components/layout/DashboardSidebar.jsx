@@ -25,7 +25,7 @@ import {
   ChevronDown,
   Plus,
   Clock,
-  BarChart3, MessageSquare,
+  BarChart3, MessageSquare, Activity,
   ChevronRight,User
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -38,12 +38,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "../../context/AuthContext";
+import { useChat } from "../../context/ChatContext";
+import { Badge } from "@/components/ui/badge";
 import { roleDisplayMap } from '@/constant/roleMapDisplay';
 
 const mainNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Calendar", url: "/calendar", icon: Calendar },
   { title: "My Tasks", url: "/tasks", icon: CheckSquare },
+  { title: "Chat", url: "/chat", icon: MessageSquare },
+  { title: "Activity", url: "/activity", icon: Activity },
 ];
 
 const adminNavItems = [
@@ -59,6 +63,7 @@ const DashboardSidebar = () => {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const { user, hasPermission, logout } = useAuth();
+  const { totalUnread } = useChat();
 
 // ✅ ADD these inside the component
 const isActive = useCallback(
@@ -154,9 +159,14 @@ const showAdminSection = useMemo(
                     isActive={isActive(item.url)}
                     tooltip={item.title}
                   >
-                    <Link to={item.url}>
+                    <Link to={item.url} className="flex items-center gap-2 flex-1">
                       <item.icon className="h-4 w-4" />
                       <span>{item.title}</span>
+                      {item.url === "/chat" && totalUnread > 0 && (
+                        <Badge className="ml-auto h-5 min-w-5 px-1.5 text-[10px]">
+                          {totalUnread > 99 ? '99+' : totalUnread}
+                        </Badge>
+                      )}
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

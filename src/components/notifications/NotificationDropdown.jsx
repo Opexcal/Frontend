@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Bell, Settings, Loader2 } from "lucide-react";
+import { Bell, Settings, Loader2, CheckCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -24,6 +24,7 @@ const NotificationDropdown = () => {
     unreadCount,
     loading,
     markAsRead,
+    markAllAsRead,
     deleteNotification,
   } = useNotifications();
   const [isOpen, setIsOpen] = useState(false);
@@ -70,19 +71,39 @@ const handleDelete = (id) => {
       >
         {/* Header */}
         <div className="flex items-center justify-between p-4">
-          <h2 className="font-semibold text-sm">Notifications</h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8"
-            onClick={() => {
-              navigate("/notifications/settings");
-              setIsOpen(false);
-            }}
-            title="Notification settings"
-          >
-            <Settings className="h-4 w-4" />
-          </Button>
+          <h2 className="font-semibold text-sm">
+            Notifications
+            {unreadCount > 0 && (
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {unreadCount} unread
+              </span>
+            )}
+          </h2>
+          <div className="flex items-center gap-1">
+            {unreadCount > 0 && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => markAllAsRead()}
+                title="Mark all as read"
+              >
+                <CheckCheck className="h-4 w-4" />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              onClick={() => {
+                navigate("/notifications/settings");
+                setIsOpen(false);
+              }}
+              title="Notification settings"
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
 
         <Separator />

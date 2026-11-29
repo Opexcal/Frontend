@@ -53,18 +53,20 @@ const ManagerDashboard = () => {
   const [kpisData, setKpisData] = useState(null);
   const [analyticsLoading, setAnalyticsLoading] = useState(true);
   const [attendanceStats, setAttendanceStats] = useState(null);
+  const [workloadAlerts, setWorkloadAlerts] = useState([]);
 
 useEffect(() => {
   const fetchAnalytics = async () => {
     setAnalyticsLoading(true);
     try {
-      const [userGrowth, taskComp, eventAtt, performers, deptPerf, kpis] = await Promise.all([
+      const [userGrowth, taskComp, eventAtt, performers, deptPerf, kpis, workload] = await Promise.all([
         analyticsApi.getUserGrowth(dateRange).catch(() => ({ data: [] })),
         analyticsApi.getTaskCompletion(dateRange).catch(() => ({ data: [] })),
         analyticsApi.getEventAttendance(dateRange).catch(() => ({ data: [] })),
         analyticsApi.getTopPerformers().catch(() => ({ data: [] })),
         analyticsApi.getDepartmentPerformance().catch(() => ({ data: [] })),
-        analyticsApi.getKPIs().catch(() => ({ data: null }))
+        analyticsApi.getKPIs().catch(() => ({ data: null })),
+        analyticsApi.getWorkload().catch(() => ({ data: { workload: [] } }))
       ]);
 
       console.log('📊 KPIs Raw Response:', kpis);
@@ -91,8 +93,13 @@ setChartData({
       setTopPerformers(Array.isArray(performers.data) ? performers.data : []);
       setDepartmentData(Array.isArray(deptPerf.data) ? deptPerf.data : []);
       setKpisData(kpis.data);
-      
-       setKpisData(kpis.data);
+      const wl = workload?.data?.workload || [];
+      setWorkloadAlerts(
+        wl
+          .filter((p) => p.overdueTasks > 0 || p.loadScore >= 70)
+          .sort((a, b) => b.overdueTasks - a.overdueTasks || b.loadScore - a.loadScore)
+          .slice(0, 6)
+      );
     console.log('✅ KPIs Data Set:', kpis.data);
     if (eventAtt.data && eventAtt.data.overallStats) {
   setAttendanceStats(eventAtt.data.overallStats);
@@ -138,10 +145,10 @@ const handleExportReport = () => {
   
   const overviewData = [
     ["Total Users", String(kpis.totalUsers), kpis.totalUsersGrowth],
-    ["Active Projects", String(kpis.activeProjects), "+3 this month"],
+    ["Active Projects", String(kpis.activeProjects), ""],
     ["Task Completion", `${kpis.taskCompletionRate.percentage}%`, kpis.taskCompletionRate.trend],
     ["Event Attendance", `${kpis.eventAttendanceRate.percentage}%`, kpis.eventAttendanceRate.trend],
-    ["System Health", `${kpis.systemHealth.uptime}%`, "Uptime"]
+    ["System Health", kpis.systemHealth.status === "healthy" ? "Healthy" : "Degraded", ""]
   ];
   
   autoTable(doc, {
@@ -301,7 +308,6 @@ const kpis = kpisData ? {
     trend: kpisData.eventAttendanceRate?.trend || "+0%"
   },
   systemHealth: {
-    uptime: kpisData.systemHealth?.uptime || 0,
     status: kpisData.systemHealth?.status || "unknown"
   }
 } : {
@@ -317,7 +323,6 @@ const kpis = kpisData ? {
     trend: "+0%"
   },
   systemHealth: {
-    uptime: 0,
     status: "unknown"
   }
 };
@@ -470,8 +475,8 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-muted-foreground">System Health</p>
-          <p className="text-2xl font-semibold mt-1">{kpis.systemHealth.uptime}%</p>
-          <p className="text-xs text-success mt-1">Uptime</p>
+          <p className="text-2xl font-semibold mt-1 capitalize">{kpis.systemHealth.status}</p>
+          <p className="text-xs text-success mt-1">API Status</p>
         </div>
         <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center">
           <Activity className="h-6 w-6 text-green-600" />
@@ -549,6 +554,41 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
     </CardContent>
   </Card>
 </div>
+
+{/* Stale task / overload alerts */}
+{workloadAlerts.length > 0 && (
+  <Card className="border-amber-500/40">
+    <CardHeader className="pb-3">
+      <CardTitle className="flex items-center gap-2 text-base">
+        <AlertTriangle className="h-5 w-5 text-amber-500" />
+        Needs Attention
+      </CardTitle>
+    </CardHeader>
+    <CardContent>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        {workloadAlerts.map((p) => (
+          <Link
+            key={p.userId}
+            to={`/reports/member/${p.userId}`}
+            className="flex items-center justify-between gap-3 rounded-lg border border-border p-3 hover:bg-accent/50 transition-colors"
+          >
+            <div className="min-w-0">
+              <p className="text-sm font-medium truncate">{p.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {p.overdueTasks > 0 && <span className="text-red-500 font-medium">{p.overdueTasks} overdue</span>}
+                {p.overdueTasks > 0 && p.loadScore >= 70 && " · "}
+                {p.loadScore >= 70 && <span className="text-amber-600">load {p.loadScore}/100</span>}
+              </p>
+            </div>
+            <Badge variant={p.overdueTasks > 0 ? "destructive" : "secondary"} className="text-[10px] shrink-0">
+              {p.openTasks} open
+            </Badge>
+          </Link>
+        ))}
+      </div>
+    </CardContent>
+  </Card>
+)}
 
 {/* Three Column Layout continues below... */}
 <div className="grid grid-cols-1 lg:grid-cols-[40%_35%_25%] gap-6">
@@ -712,7 +752,6 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
             </CardHeader>
             <CardContent>
   <div className="space-y-3">
-    {/* This section uses mockData - you'll need a real API endpoint for pending actions */}
     <p className="text-sm text-muted-foreground text-center py-4">
       No pending actions
     </p>

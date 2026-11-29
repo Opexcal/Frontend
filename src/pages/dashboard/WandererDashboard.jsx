@@ -17,50 +17,16 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { useDashboard } from '@/hooks/useDashboard';
+import { tasksApi } from '@/api';
+import { toast } from 'sonner';
+import RejectTaskDialog from '@/components/RejectTaskDialog';
+import { useState } from "react";
 import { format } from "date-fns";
-
-
-// Mock data
-const mockData = {
-  stats: {
-    personalTasks: { total: 8, completed: 3, percentage: 37.5 },
-    assignedTasks: { total: 5, pending: 2 },
-    personalEvents: { thisWeek: 3, nextEvent: "Team Intro Call" }
-  },
-  personalTasks: [
-    { id: 1, title: "Set up profile", priority: "medium", status: "completed", dueDate: "2025-12-20" },
-    { id: 2, title: "Read onboarding docs", priority: "high", status: "in-progress", dueDate: "2025-12-22" },
-    { id: 3, title: "Complete skills assessment", priority: "low", status: "not-started", dueDate: "2025-12-25" },
-    { id: 4, title: "Schedule intro call", priority: "medium", status: "not-started", dueDate: "2025-12-23" },
-    { id: 5, title: "Review company policies", priority: "low", status: "not-started", dueDate: "2025-12-30" },
-  ],
-  assignedTasks: [
-    { 
-      id: 101, 
-      title: "Review marketing proposal", 
-      priority: "high", 
-      status: "pending",
-      assignedBy: { name: "Sarah Johnson", avatar: "" },
-      dueDate: "2025-12-24"
-    },
-    { 
-      id: 102, 
-      title: "Update design assets", 
-      priority: "medium", 
-      status: "pending",
-      assignedBy: { name: "Mike Chen", avatar: "" },
-      dueDate: "2025-12-26"
-    },
-  ],
-  upcomingEvents: [
-    { id: 1, title: "Team Intro Call", time: "10:00 AM", date: "2025-12-23", type: "meeting" },
-    { id: 2, title: "Company Overview", time: "2:00 PM", date: "2025-12-24", type: "event" },
-  ]
-};
 
 const WandererDashboard = () => {
   const { user } = useAuth();
-   const { data, loading, error } = useDashboard();
+   const { data, loading, error, refetch } = useDashboard();
+  const [declineTask, setDeclineTask] = useState(null);
 
     if (loading) {
     return (
@@ -116,14 +82,32 @@ const upcomingEvents = data.upcomingEvents.events || [];
 
 
 
-  const handleAcceptTask = (taskId) => {
-    console.log("Accept task", taskId);
-    // API call here
+  const handleAcceptTask = async (taskId) => {
+    try {
+      await tasksApi.acceptTask(taskId);
+      toast.success("Task accepted", {
+        description: "Status updated to In-Progress",
+      });
+      refetch();
+    } catch (error) {
+      toast.error("Failed to accept task", {
+        description: error.response?.data?.message || error.message,
+      });
+    }
   };
 
-  const handleDeclineTask = (taskId) => {
-    console.log("Decline task", taskId);
-    // API call here
+  const handleDeclineTask = (task) => {
+    setDeclineTask(task);
+  };
+
+  const confirmDecline = async (reason) => {
+    if (!declineTask) return;
+    await tasksApi.rejectTask(declineTask._id, reason);
+    toast.success("Task rejected", {
+      description: "The task creator has been notified",
+    });
+    setDeclineTask(null);
+    refetch();
   };
 
   return (
@@ -305,7 +289,7 @@ const upcomingEvents = data.upcomingEvents.events || [];
               size="sm"
               variant="outline"
               className="flex-1"
-              onClick={() => handleDeclineTask(task._id)}
+              onClick={() => handleDeclineTask(task)}
             >
               <XCircle className="h-4 w-4 mr-2" />
               Decline
@@ -440,6 +424,13 @@ const upcomingEvents = data.upcomingEvents.events || [];
           </div>
         </CardContent>
       </Card>
+
+      <RejectTaskDialog
+        isOpen={!!declineTask}
+        onClose={() => setDeclineTask(null)}
+        onConfirm={confirmDecline}
+        taskTitle={declineTask?.title}
+      />
     </div>
   );
 };

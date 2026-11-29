@@ -18,11 +18,6 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('authToken')
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`
-    }
-
     if (import.meta.env.DEV) {
       console.log(`🚀 ${config.method?.toUpperCase()} ${config.url}`)
     }
@@ -67,7 +62,7 @@ apiClient.interceptors.response.use(
     if (error.response) {
       const status = error.response.status
       if (status === 401 && !isPublicRoute) {
-        localStorage.removeItem('authToken')
+        // httpOnly cookie is cleared server-side on logout
       }
       return Promise.reject(error)
     }

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  ChevronLeft, ChevronRight, Printer, Share2, Plus,
+  ChevronLeft, ChevronRight, Printer, Share2, Plus, ArrowLeft,
   Calendar as CalendarIcon, CheckSquare, Clock, Cloud,
   Mail, Copy, FileText, AlertCircle
 } from "lucide-react";
@@ -339,6 +339,11 @@ const handleCopyToNextDay = async () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/calendar?create=event">
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          </Button>
           <Button variant="outline" size="sm" onClick={handlePreviousDay}>
             <ChevronLeft className="h-4 w-4" />
           </Button>

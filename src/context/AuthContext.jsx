@@ -46,10 +46,6 @@ const loadCurrentUser = useCallback(async () => {
       console.error('loadCurrentUser error:', err);
     }
     
-    // ✅ Only clear token if not on a public route
-    if (!isPublicRoute) {
-      localStorage.removeItem('authToken');
-    }
     setUser(null);
   } finally {
     setLoading(false);
@@ -61,70 +57,40 @@ const loadCurrentUser = useCallback(async () => {
   }, [loadCurrentUser]);
 
   const login = async (credentials) => {
-    try {
-      const res = await authApi.login(credentials);
-      
-      console.log('Full API response:', res);
-      
-      // ✅ Extract both token and user data
-      const token = res.data?.token || res.token;
-      const userData = res.data?.user || res.user;
-      
-      if (!userData) {
-        throw new Error('No user data received');
-      }
-      
-      // ✅ Store token if provided (fallback for mobile when cookies fail)
-      if (token) {
-        localStorage.setItem('authToken', token);
-        if (import.meta.env.DEV) {
-          console.log('✅ Token stored in localStorage');
-        }
-      } else if (import.meta.env.DEV) {
-        console.log('ℹ️ No token in response, using cookies only');
-      }
-      
-      const normalizedUser = {
-        ...userData,
-        role: userData.role,
-      };
-      setUser(normalizedUser);
-      
-      return normalizedUser;
-    } catch (error) {
-      // Clear any stale token
-      localStorage.removeItem('authToken');
-      throw error;
+    const res = await authApi.login(credentials);
+
+    const userData = res.data?.user || res.user;
+
+    if (!userData) {
+      throw new Error('No user data received');
     }
+
+    // Auth is handled via httpOnly cookie set by the server
+    const normalizedUser = {
+      ...userData,
+      role: userData.role,
+    };
+    setUser(normalizedUser);
+
+    return normalizedUser;
   };
 
   const register = async (data) => {
-    try {
-      const res = await authApi.register(data);
-      
-      const token = res.data?.token || res.token;
-      const userData = res.data?.user || res.user;
-      
-      if (!userData) {
-        throw new Error('No user data received');
-      }
-      
-      // ✅ Store token if provided
-      if (token) {
-        localStorage.setItem('authToken', token);
-      }
-      
-      const normalizedUser = {
-        ...userData,
-        role: userData.role,
-      };
-      setUser(normalizedUser);
-      
-      return normalizedUser;
-    } catch (error) {
-      localStorage.removeItem('authToken');
-      throw error;
+    const res = await authApi.register(data);
+
+    const userData = res.data?.user || res.user;
+
+    if (!userData) {
+      throw new Error('No user data received');
     }
+
+    const normalizedUser = {
+      ...userData,
+      role: userData.role,
+    };
+    setUser(normalizedUser);
+
+    return normalizedUser;
   };
 
   const logout = async () => {
@@ -135,8 +101,6 @@ const loadCurrentUser = useCallback(async () => {
         console.error('Logout error:', error);
       }
     } finally {
-      // ✅ Always clear token and user state
-      localStorage.removeItem('authToken');
       setUser(null);
     }
   };

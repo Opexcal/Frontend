@@ -71,6 +71,8 @@ const MassEventCreation = lazy(() => import("./pages/mass-operations/MassEventCr
 const Reports = lazy(() => import("./pages/reports/Reports"));
 const TaskReports = lazy(() => import("./pages/reports/TaskReports"));
 const TeamProductivity = lazy(() => import("./pages/reports/TeamProductivity"));
+const TeamWorkload = lazy(() => import("./pages/reports/TeamWorkload"));
+const MemberPerformance = lazy(() => import("./pages/reports/MemberPerformance"));
 const EventAttendance = lazy(() => import("./pages/reports/EventAttendance"));
 const ExportData = lazy(() => import("./pages/reports/ExportData"));
 
@@ -78,6 +80,8 @@ const ExportData = lazy(() => import("./pages/reports/ExportData"));
 const NotificationCenter = lazy(() => import("./pages/notifications/NotificationCenter"));
 const NotificationSettings = lazy(() => import("./pages/notifications/NotificationSettings"));
 const Settings = lazy(() => import('./pages/settings/Settings'));
+const Chat = lazy(() => import("./pages/chat/Chat"));
+const ActivityFeed = lazy(() => import("./pages/activity/ActivityFeed"));
 
 
 
@@ -127,6 +131,8 @@ function AppRoutes() {
 <Route path="/reports" element={<Reports />} />
 <Route path="/reports/tasks" element={<TaskReports />} />
 <Route path="/reports/productivity" element={<TeamProductivity />} />
+<Route path="/reports/workload" element={<TeamWorkload />} />
+<Route path="/reports/member/:userId" element={<MemberPerformance />} />
 <Route path="/reports/attendance" element={<EventAttendance />} />
 <Route path="/reports/export" element={<ExportData />} />
 
@@ -141,6 +147,13 @@ function AppRoutes() {
   {/* Notifications (all authenticated users) */}
   <Route path="/notifications" element={<NotificationCenter />} />
   <Route path="/notifications/settings" element={<NotificationSettings />} />
+
+  {/* Chat (all authenticated users) */}
+  <Route path="/chat" element={<Chat />} />
+  <Route path="/chat/:conversationId" element={<Chat />} />
+
+  {/* Activity Feed (all authenticated users) */}
+  <Route path="/activity" element={<ActivityFeed />} />
 
   {/* Team Management (Admin/Manager only) */}
   <Route path="/team/dashboard" element={<ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}><TeamDashboard /></ProtectedRoute>} />

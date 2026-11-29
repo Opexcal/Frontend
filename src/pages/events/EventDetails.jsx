@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import ReminderManager from '@/components/ReminderManager';
 import LocationManager from '@/components/LocationManager';
+import { sanitizeHtml } from '@/lib/sanitize';
 
 const EventDetails = () => {
   const { id } = useParams();
@@ -341,7 +342,7 @@ const handleUpdateLocation = async (locationData) => {
     {event.description ? (
       <div 
         className="text-sm text-foreground prose prose-sm max-w-none"
-        dangerouslySetInnerHTML={{ __html: event.description }}
+        dangerouslySetInnerHTML={{ __html: sanitizeHtml(event.description) }}
       />
     ) : (
       <p className="text-sm text-muted-foreground">No description provided</p>

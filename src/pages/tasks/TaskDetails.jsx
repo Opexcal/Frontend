@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { tasksApi } from '@/api';
+import { sanitizeHtml } from '@/lib/sanitize';
 import { toast } from 'sonner';
 
 // Mock data
@@ -43,6 +44,7 @@ const TaskDetails = () => {
   const [task, setTask] = useState(null);
   const [loading, setLoading] = useState(true);
   const [commentText, setCommentText] = useState("");
+  const [postingComment, setPostingComment] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [newStatus, setNewStatus] = useState("");
 
@@ -127,11 +129,22 @@ const handleStatusChange = async () => {
   }
 };
 
-  const handleAddComment = () => {
-    if (!commentText.trim()) return;
-    // API call here
-    console.log("Adding comment:", commentText);
-    setCommentText("");
+  const handleAddComment = async () => {
+    const text = commentText.trim();
+    if (!text || postingComment) return;
+    try {
+      setPostingComment(true);
+      const res = await tasksApi.addComment(task.id, text);
+      const comment = res.data?.comment || res.comment;
+      setTask((prev) => ({ ...prev, comments: [...(prev.comments || []), comment] }));
+      setCommentText("");
+    } catch (error) {
+      toast.error("Failed to add comment", {
+        description: error.response?.data?.message || "Please try again",
+      });
+    } finally {
+      setPostingComment(false);
+    }
   };
 
 const handleDelete = async () => {
@@ -197,7 +210,7 @@ const handleDelete = async () => {
            <CardContent>
   <div 
     className="text-sm text-foreground prose prose-sm max-w-none"
-    dangerouslySetInnerHTML={{ __html: task.description }}
+    dangerouslySetInnerHTML={{ __html: sanitizeHtml(task.description) }}
   />
 </CardContent>
           </Card>
@@ -230,43 +243,42 @@ const handleDelete = async () => {
                       onChange={(e) => setCommentText(e.target.value)}
                       className="min-h-[100px] mb-3"
                     />
-                    <Button onClick={handleAddComment}>
+                    <Button onClick={handleAddComment} disabled={postingComment || !commentText.trim()}>
                       <Plus className="h-4 w-4 mr-2" />
-                      Add Comment
+                      {postingComment ? "Posting…" : "Add Comment"}
                     </Button>
                   </div>
 
                   {/* Comments List */}
-                 <div className="space-y-4">
-  {(task.comments || []).map(comment => ( 
-    <div key={comment.id} className="flex gap-3">
-       <div className="space-y-4">
-                    {task.comments.map(comment => (
+                  <div className="space-y-4">
+                    {(task.comments || []).map((comment) => (
                       <div key={comment.id} className="flex gap-3">
                         <Avatar className="h-8 w-8">
-                          <AvatarImage src={comment.author.avatar} />
-                          <AvatarFallback>{comment.author.name[0]}</AvatarFallback>
+                          <AvatarFallback>
+                            {(comment.author?.name || "?")[0]}
+                          </AvatarFallback>
                         </Avatar>
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="font-medium text-sm">{comment.author.name}</span>
+                            <span className="font-medium text-sm">
+                              {comment.author?.name || "Unknown"}
+                            </span>
                             <span className="text-xs text-muted-foreground">
-                              {format(parseISO(comment.createdAt), "MMM d, yyyy 'at' h:mm a")}
+                              {comment.createdAt
+                                ? format(parseISO(comment.createdAt), "MMM d, yyyy 'at' h:mm a")
+                                : ""}
                             </span>
                           </div>
-                          <p className="text-sm text-foreground">{comment.content}</p>
+                          <p className="text-sm text-foreground whitespace-pre-wrap">{comment.content}</p>
                         </div>
                       </div>
                     ))}
+                    {(!task.comments || task.comments.length === 0) && (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No comments yet
+                      </p>
+                    )}
                   </div>
-    </div>
-  ))}
-  {(!task.comments || task.comments.length === 0) && (
-    <p className="text-sm text-muted-foreground text-center py-4">
-      No comments yet
-    </p>
-  )}
-</div>
                   
                 </CardContent>
               </Card>

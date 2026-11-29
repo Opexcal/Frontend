@@ -4,9 +4,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Save, Loader2 } from "lucide-react";
+import { Save, Loader2, CalendarSync, Copy, RefreshCw } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { usersApi } from "@/api/usersApi";
+import apiClient from "@/api/client";
 import { toast } from "sonner";
 
 import { roleDisplayMap } from "../../constant/roleMapDisplay";
@@ -24,6 +25,8 @@ const { user: currentUser, refreshUser } = useAuth();
     newPassword: "",
     confirmPassword: "",
   });
+  const [feedUrl, setFeedUrl] = useState(null);
+  const [feedLoading, setFeedLoading] = useState(false);
 
 useEffect(() => {
   if (!currentUser) {
@@ -42,7 +45,37 @@ useEffect(() => {
   });
   setLoading(false);
 }, [currentUser]);
-  console.log('Current user:', user);
+
+  useEffect(() => {
+    const fetchFeed = async () => {
+      setFeedLoading(true);
+      try {
+        const res = await apiClient.get('/calendar/feed-token');
+        setFeedUrl(res?.data?.feedUrl || null);
+      } catch {
+        setFeedUrl(null);
+      } finally {
+        setFeedLoading(false);
+      }
+    };
+    if (currentUser) fetchFeed();
+  }, [currentUser]);
+
+  const regenerateFeed = async () => {
+    try {
+      const res = await apiClient.post('/calendar/feed-token/regenerate');
+      setFeedUrl(res?.data?.feedUrl || null);
+      toast.success("Feed URL regenerated — update your calendar subscription");
+    } catch (error) {
+      toast.error("Failed to regenerate", { description: error?.message });
+    }
+  };
+
+  const copyFeedUrl = async () => {
+    if (!feedUrl) return;
+    await navigator.clipboard.writeText(feedUrl);
+    toast.success("Feed URL copied to clipboard");
+  };
 
   if (loading) {
     return (
@@ -355,6 +388,45 @@ const handleSaveChanges = async () => {
           </CardContent>
         </Card>
       )}
+
+      {/* Calendar Sync */}
+      <Card className="mt-6">
+        <CardContent className="pt-6">
+          <h2 className="text-lg font-semibold text-foreground mb-1 flex items-center gap-2">
+            <CalendarSync className="h-5 w-5" />
+            Calendar Sync
+          </h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Subscribe to your OpexCal events in Google Calendar, Outlook, or Apple Calendar.
+            Events you can see (public, your groups, and ones you're invited to) will appear automatically.
+          </p>
+          {feedLoading ? (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading feed URL…
+            </div>
+          ) : feedUrl ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <Input readOnly value={feedUrl} className="text-xs" onFocus={(e) => e.target.select()} />
+                <Button variant="outline" size="icon" onClick={copyFeedUrl} title="Copy URL">
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={regenerateFeed}>
+                  <RefreshCw className="h-4 w-4 mr-1" />
+                  Regenerate URL
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  In Google Calendar: Settings → Add calendar → From URL → paste the link.
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">Calendar feed unavailable.</p>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Footer Links */}
       <div className="flex justify-center gap-8 mt-8 text-sm text-muted-foreground">

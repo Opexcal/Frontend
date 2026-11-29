@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { CalendarIcon, Clock, MapPin, Users, Link as LinkIcon } from "lucide-react";
+import { CalendarIcon, Clock, MapPin, Users, Link as LinkIcon, Repeat, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { toast } from 'sonner';
@@ -21,6 +21,9 @@ const CreateEventForm = ({ onClose, eventData, isEditMode }) => {
   const canInvite = ['Admin', 'SuperAdmin'].includes(user?.role);
   const [teamMembers, setTeamMembers] = useState([]);
   const [selectedAttendees, setSelectedAttendees] = useState([]);
+  const [recurrence, setRecurrence] = useState({ freq: "", interval: 1, endDate: undefined });
+  const [suggestions, setSuggestions] = useState([]);
+  const [suggesting, setSuggesting] = useState(false);
 
   useEffect(() => {
     if (!canInvite) return;
@@ -61,6 +64,59 @@ const CreateEventForm = ({ onClose, eventData, isEditMode }) => {
     reminder: existingReminder || "30",
     visibility: isEditMode && eventData ? eventData.visibility : "Public",
   });
+
+  // Load existing recurrence when editing a series master
+  useEffect(() => {
+    if (isEditMode && eventData?.recurrenceFreq) {
+      setRecurrence({
+        freq: eventData.recurrenceFreq,
+        interval: eventData.recurrenceInterval || 1,
+        endDate: eventData.recurrenceEndDate ? new Date(eventData.recurrenceEndDate) : undefined,
+      });
+    }
+  }, [isEditMode, eventData]);
+
+  const handleFindTime = async () => {
+    setSuggesting(true);
+    setSuggestions([]);
+    try {
+      // Duration from selected times, default 60 min
+      let durationMinutes = 60;
+      if (formData.startTime && formData.endTime) {
+        const [sh, sm] = formData.startTime.split(':').map(Number);
+        const [eh, em] = formData.endTime.split(':').map(Number);
+        durationMinutes = Math.max(15, (eh * 60 + em) - (sh * 60 + sm));
+      }
+      const res = await eventsApi.suggestSlots({
+        attendeeIds: selectedAttendees,
+        durationMinutes,
+        daysAhead: 5,
+      });
+      setSuggestions(res?.data?.suggestions || []);
+      if ((res?.data?.suggestions || []).length === 0) {
+        toast.info("No common slots found in the next 5 days");
+      }
+    } catch (error) {
+      toast.error("Could not find available times", {
+        description: error?.message || "Please try again.",
+      });
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
+  const applySuggestion = (s) => {
+    const start = new Date(s.start);
+    const end = new Date(s.end);
+    setStartDate(start);
+    setEndDate(end);
+    setFormData((f) => ({
+      ...f,
+      startTime: format(start, "HH:mm"),
+      endTime: format(end, "HH:mm"),
+    }));
+    setSuggestions([]);
+  };
 
 const handleSubmit = async (e) => {
   e.preventDefault();
@@ -107,6 +163,15 @@ const handleSubmit = async (e) => {
       }],
       location: formData.location || null,
       attendees: canInvite ? selectedAttendees : [],
+      ...(recurrence.freq
+        ? {
+            recurrence: {
+              freq: recurrence.freq,
+              interval: recurrence.interval || 1,
+              endDate: recurrence.endDate ? recurrence.endDate.toISOString() : undefined,
+            },
+          }
+        : {}),
     };
     console.log('📤 Sending event payload:', eventPayload); // ✅ Add debug log
 
@@ -197,6 +262,32 @@ const handleSubmit = async (e) => {
               onChange={setSelectedAttendees}
               placeholder="Select users to invite..."
             />
+            {selectedAttendees.length > 0 && !isEditMode && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleFindTime}
+                disabled={suggesting}
+              >
+                <Sparkles className="h-4 w-4 mr-1" />
+                {suggesting ? "Finding times…" : "Find a time that works"}
+              </Button>
+            )}
+            {suggestions.length > 0 && (
+              <div className="rounded-md border divide-y">
+                {suggestions.map((s) => (
+                  <button
+                    key={s.start}
+                    type="button"
+                    onClick={() => applySuggestion(s)}
+                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors"
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -373,6 +464,85 @@ const handleSubmit = async (e) => {
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      {/* Recurrence */}
+      <div className="space-y-4">
+        <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Repeat</h3>
+        <div className="grid grid-cols-3 gap-4">
+          <div className="space-y-2">
+            <Label>Frequency</Label>
+            <Select
+              value={recurrence.freq || "none"}
+              onValueChange={(value) =>
+                setRecurrence({ ...recurrence, freq: value === "none" ? "" : value })
+              }
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="Does not repeat" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Does not repeat</SelectItem>
+                <SelectItem value="daily">Daily</SelectItem>
+                <SelectItem value="weekly">Weekly</SelectItem>
+                <SelectItem value="monthly">Monthly</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {recurrence.freq && (
+            <>
+              <div className="space-y-2">
+                <Label>Every</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    min={1}
+                    max={52}
+                    value={recurrence.interval}
+                    onChange={(e) =>
+                      setRecurrence({ ...recurrence, interval: parseInt(e.target.value) || 1 })
+                    }
+                  />
+                  <span className="text-sm text-muted-foreground whitespace-nowrap">
+                    {recurrence.freq === "daily" ? "day(s)" : recurrence.freq === "weekly" ? "week(s)" : "month(s)"}
+                  </span>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label>Ends (optional)</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        "w-full justify-start text-left font-normal",
+                        !recurrence.endDate && "text-muted-foreground"
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {recurrence.endDate ? format(recurrence.endDate, "PPP") : "Never"}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={recurrence.endDate}
+                      onSelect={(d) => setRecurrence({ ...recurrence, endDate: d })}
+                      initialFocus
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </>
+          )}
+        </div>
+        {recurrence.freq && (
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
+            <Repeat className="h-3 w-3" />
+            Occurrences are generated automatically for the next 60 days.
+          </p>
+        )}
       </div>
 
       {/* Actions */}

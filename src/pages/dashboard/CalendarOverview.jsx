@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { eventsApi } from "../../api/eventsApi";
 import { toast } from 'sonner';
 import { useAuth } from "../../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { startOfMonth, endOfMonth, parseISO, isSameDay } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,16 @@ const [isEventDialogOpen, setIsEventDialogOpen] = useState(false);
   });
   
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Open the create-event dialog when arriving via ?create=event
+  useEffect(() => {
+    if (searchParams.get("create") === "event") {
+      setIsCreateOpen(true);
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
   

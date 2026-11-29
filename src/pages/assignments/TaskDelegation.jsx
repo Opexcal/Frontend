@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,18 +9,6 @@ import {
 } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import {
-  AlertDialog,
-  AlertDialogTrigger,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from "@/components/ui/alert-dialog"
-
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -29,9 +17,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
-import TaskCard from "@/components/team/TaskCard";
-import { mockAssignments, mockTeamMembers } from "@/lib/mockTeamData";
 import {
   Select,
   SelectContent,
@@ -39,91 +24,101 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { toast } from "sonner";
+import TaskCard from "@/components/team/TaskCard";
+import { tasksApi, usersApi } from "@/api";
+import { useAuth } from "@/context/AuthContext";
+
+const TAB_TO_STATUS = {
+  pending: "Pending",
+  accepted: "In-Progress",
+  declined: "Rejected",
+};
 
 /**
- * TaskDelegation - Interface for users to accept, decline, or reassign tasks
+ * TaskDelegation - Accept, decline, or reassign tasks assigned to the current user.
+ * Backed by /api/tasks and /api/users.
  */
 const TaskDelegation = () => {
+  const { user } = useAuth();
   const [assignments, setAssignments] = useState([]);
   const [filteredAssignments, setFilteredAssignments] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTab, setSelectedTab] = useState("pending");
   const [loading, setLoading] = useState(true);
+  const [teamMembers, setTeamMembers] = useState([]);
 
-  // Dialog states
-  const [showDeclineDialog, setShowDeclineDialog] = useState(false);
+  // Dialog states (TaskCard handles accept/decline internally via tasksApi)
   const [showReassignDialog, setShowReassignDialog] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
-  const [declineReason, setDeclineReason] = useState("");
   const [reassignTo, setReassignTo] = useState("");
+  const [isReassigning, setIsReassigning] = useState(false);
+
+  const isAdmin = ["SuperAdmin", "Admin"].includes(user?.role);
+
+  const fetchAssignments = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await tasksApi.getTasks();
+      const tasks = res?.data?.tasks || res?.tasks || [];
+      const myId = user?.id || user?._id;
+
+      // Only tasks where the current user is an assignee
+      const mine = tasks.filter((t) =>
+        (t.assignees || []).some(
+          (a) => (a._id || a).toString() === myId?.toString()
+        )
+      );
+      setAssignments(mine);
+    } catch (error) {
+      console.error("Error fetching assignments:", error);
+      toast.error("Failed to load assignments");
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
 
   useEffect(() => {
     fetchAssignments();
-  }, []);
+  }, [fetchAssignments]);
+
+  // Load org members for reassignment (admin endpoints only)
+  useEffect(() => {
+    if (!isAdmin) return;
+    usersApi
+      .getUsers(false)
+      .then((res) => {
+        const users = res?.data?.users || res?.users || [];
+        setTeamMembers(
+          users
+            .filter((u) => u.isActive !== false)
+            .map((u) => ({ id: u._id || u.id, name: u.name, email: u.email }))
+        );
+      })
+      .catch(() => setTeamMembers([]));
+  }, [isAdmin]);
 
   useEffect(() => {
     filterAssignments();
   }, [assignments, selectedTab, searchQuery]);
 
-  const fetchAssignments = async () => {
-    setLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setAssignments(mockAssignments);
-    } catch (error) {
-      console.error("Error fetching assignments:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const filterAssignments = () => {
     let filtered = [...assignments];
 
     if (selectedTab !== "all") {
-      filtered = filtered.filter((a) => a.status === selectedTab);
+      filtered = filtered.filter((a) => a.status === TAB_TO_STATUS[selectedTab]);
     }
 
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       filtered = filtered.filter(
         (a) =>
-          a.taskTitle.toLowerCase().includes(query) ||
-          a.assignedByName.toLowerCase().includes(query)
+          (a.title || "").toLowerCase().includes(query) ||
+          (a.createdBy?.name || "").toLowerCase().includes(query)
       );
     }
 
     setFilteredAssignments(filtered);
-  };
-
-  const handleAccept = async (assignment) => {
-    console.log("Accepting assignment:", assignment.id);
-    // TODO: Call API
-    setAssignments((prev) =>
-      prev.map((a) =>
-        a.id === assignment.id ? { ...a, status: "accepted" } : a
-      )
-    );
-  };
-
-  const handleDecline = (assignment) => {
-    setSelectedAssignment(assignment);
-    setShowDeclineDialog(true);
-  };
-
-  const confirmDecline = async () => {
-    console.log("Declining assignment:", selectedAssignment.id, declineReason);
-    // TODO: Call API
-    setAssignments((prev) =>
-      prev.map((a) =>
-        a.id === selectedAssignment.id
-          ? { ...a, status: "declined", declineReason }
-          : a
-      )
-    );
-    setShowDeclineDialog(false);
-    setDeclineReason("");
-    setSelectedAssignment(null);
   };
 
   const handleReassign = (assignment) => {
@@ -131,32 +126,36 @@ const TaskDelegation = () => {
     setShowReassignDialog(true);
   };
 
-  const confirmReassign = async () => {
-    console.log(
-      "Reassigning to:",
-      reassignTo,
-      "Assignment:",
-      selectedAssignment.id
-    );
-    // TODO: Call API
-    setShowReassignDialog(false);
-    setReassignTo("");
-    setSelectedAssignment(null);
+  const canReassign = (assignment) => {
+    if (!assignment) return false;
+    const myId = user?.id || user?._id;
+    const creatorId = (assignment.createdBy?._id || assignment.createdBy)?.toString();
+    return isAdmin || creatorId === myId?.toString();
   };
 
-  const getTaskData = (assignment) => ({
-    id: assignment.id,
-    title: assignment.taskTitle,
-    description: assignment.taskTitle,
-    assigneeId: "current-user",
-    assigneeName: "You",
-    assignedById: assignment.assignedBy,
-    assignedByName: assignment.assignedByName,
-    priority: assignment.priority,
-    status: "pending",
-    dueDate: assignment.dueDate,
-    conferenceLink: null,
-  });
+  const confirmReassign = async () => {
+    if (!selectedAssignment || !reassignTo) return;
+    setIsReassigning(true);
+    try {
+      await tasksApi.updateTask(selectedAssignment._id, {
+        assignees: [reassignTo],
+      });
+      toast.success("Task reassigned");
+      setShowReassignDialog(false);
+      setReassignTo("");
+      setSelectedAssignment(null);
+      await fetchAssignments();
+    } catch (error) {
+      toast.error("Failed to reassign task", {
+        description: error.response?.data?.message || error.message,
+      });
+    } finally {
+      setIsReassigning(false);
+    }
+  };
+
+  const statusCounts = (status) =>
+    assignments.filter((a) => a.status === status).length;
 
   if (loading) {
     return (
@@ -204,25 +203,25 @@ const TaskDelegation = () => {
           </TabsTrigger>
           <TabsTrigger value="pending">
             Pending
-            {assignments.filter((a) => a.status === "pending").length > 0 && (
+            {statusCounts("Pending") > 0 && (
               <Badge variant="destructive" className="ml-2">
-                {assignments.filter((a) => a.status === "pending").length}
+                {statusCounts("Pending")}
               </Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="accepted">
             Accepted
-            {assignments.filter((a) => a.status === "accepted").length > 0 && (
+            {statusCounts("In-Progress") > 0 && (
               <Badge variant="secondary" className="ml-2">
-                {assignments.filter((a) => a.status === "accepted").length}
+                {statusCounts("In-Progress")}
               </Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="declined">
             Declined
-            {assignments.filter((a) => a.status === "declined").length > 0 && (
+            {statusCounts("Rejected") > 0 && (
               <Badge variant="outline" className="ml-2">
-                {assignments.filter((a) => a.status === "declined").length}
+                {statusCounts("Rejected")}
               </Badge>
             )}
           </TabsTrigger>
@@ -239,68 +238,20 @@ const TaskDelegation = () => {
             <div className="space-y-4">
               {filteredAssignments.map((assignment) => (
                 <TaskCard
-                  key={assignment.id}
-                  task={getTaskData(assignment)}
+                  key={assignment._id}
+                  task={assignment}
                   variant="delegation"
                   showActions
-                  onAccept={() => handleAccept(assignment)}
-                  onDecline={() => handleDecline(assignment)}
-                  onReassign={() => handleReassign(assignment)}
+                  onRefresh={fetchAssignments}
+                  onReassign={
+                    canReassign(assignment) ? () => handleReassign(assignment) : undefined
+                  }
                 />
               ))}
             </div>
           )}
         </TabsContent>
       </Tabs>
-
-      {/* Decline Dialog */}
-      <Dialog open={showDeclineDialog} onOpenChange={setShowDeclineDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Decline Assignment?</DialogTitle>
-            <DialogDescription>
-              Are you sure you want to decline this assignment? You can provide
-              a reason.
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div>
-              <h4 className="font-medium mb-2">Task</h4>
-              <p className="text-sm text-muted-foreground">
-                {selectedAssignment?.taskTitle}
-              </p>
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-2 block">
-                Reason for Declining (Optional)
-              </label>
-              <Textarea
-                placeholder="Let your team lead know why you're declining this task..."
-                value={declineReason}
-                onChange={(e) => setDeclineReason(e.target.value)}
-                className="min-h-24"
-              />
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setShowDeclineDialog(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
-              onClick={confirmDecline}
-            >
-              Decline
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* Reassign Dialog */}
       <Dialog open={showReassignDialog} onOpenChange={setShowReassignDialog}>
@@ -316,7 +267,7 @@ const TaskDelegation = () => {
             <div>
               <h4 className="font-medium mb-2">Task</h4>
               <p className="text-sm text-muted-foreground">
-                {selectedAssignment?.taskTitle}
+                {selectedAssignment?.title}
               </p>
             </div>
 
@@ -326,14 +277,16 @@ const TaskDelegation = () => {
               </label>
               <Select value={reassignTo} onValueChange={setReassignTo}>
                 <SelectTrigger>
-                  <Select.Value placeholder="Select team member" />
+                  <SelectValue placeholder="Select team member" />
                 </SelectTrigger>
                 <SelectContent>
-                  {mockTeamMembers.map((member) => (
-                    <SelectItem key={member.id} value={member.id}>
-                      {member.name}
-                    </SelectItem>
-                  ))}
+                  {teamMembers
+                    .filter((m) => m.id !== (user?.id || user?._id))
+                    .map((member) => (
+                      <SelectItem key={member.id} value={member.id}>
+                        {member.name}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
             </div>
@@ -348,9 +301,9 @@ const TaskDelegation = () => {
             </Button>
             <Button
               onClick={confirmReassign}
-              disabled={!reassignTo}
+              disabled={!reassignTo || isReassigning}
             >
-              Reassign
+              {isReassigning ? "Reassigning..." : "Reassign"}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -30,4 +30,10 @@ setTaskReminder: (taskId, type, minutesBefore) =>
 
 removeTaskReminder: (taskId, reminderIndex) =>
   apiClient.delete(`/tasks/${taskId}/reminder/${reminderIndex}`),
+
+  addComment: (taskId, content) =>
+    apiClient.post(`/tasks/${taskId}/comments`, { content }),
+
+  deleteComment: (taskId, commentId) =>
+    apiClient.delete(`/tasks/${taskId}/comments/${commentId}`),
 };

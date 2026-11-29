@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { AlertCircle, CheckCircle2, MoreVertical, Eye } from "lucide-react";
+import { useEffect, useState, useCallback } from "react";
+import { AlertCircle, CheckCircle2, Eye } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,57 +12,78 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { differenceInHours, format } from "date-fns";
-import { mockAssignments } from "@/lib/mockTeamData";
+import { toast } from "sonner";
+import { tasksApi } from "@/api";
+import { useAuth } from "@/context/AuthContext";
+import RejectTaskDialog from "@/components/RejectTaskDialog";
 
 /**
- * PendingAssignments - Quick view of urgent pending assignments
+ * PendingAssignments - Quick view of urgent pending task assignments.
+ * Backed by /api/tasks (status = Pending, current user is an assignee).
  */
 const PendingAssignments = () => {
+  const { user } = useAuth();
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [showRejectDialog, setShowRejectDialog] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState(null);
 
-  useEffect(() => {
-    fetchPendingAssignments();
-    const interval = setInterval(fetchPendingAssignments, 30000); // Refresh every 30 seconds
-    return () => clearInterval(interval);
-  }, []);
-
-  const fetchPendingAssignments = async () => {
+  const fetchPendingAssignments = useCallback(async () => {
     try {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const pending = mockAssignments.filter((a) => a.status === "pending");
+      const res = await tasksApi.getTasks({ status: "Pending" });
+      const tasks = res?.data?.tasks || res?.tasks || [];
+      const myId = user?.id || user?._id;
+
+      const pending = tasks.filter((t) =>
+        (t.assignees || []).some(
+          (a) => (a._id || a).toString() === myId?.toString()
+        )
+      );
       setAssignments(pending);
     } catch (error) {
       console.error("Error fetching pending assignments:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [user]);
+
+  useEffect(() => {
+    fetchPendingAssignments();
+    const interval = setInterval(fetchPendingAssignments, 30000); // Refresh every 30 seconds
+    return () => clearInterval(interval);
+  }, [fetchPendingAssignments]);
 
   const handleAccept = async (assignment) => {
-    console.log("Accepting assignment:", assignment.id);
-    // TODO: Call API
-    setAssignments((prev) =>
-      prev.filter((a) => a.id !== assignment.id)
-    );
+    try {
+      await tasksApi.acceptTask(assignment._id);
+      toast.success("Task accepted", {
+        description: "Status updated to In-Progress",
+      });
+      setAssignments((prev) => prev.filter((a) => a._id !== assignment._id));
+    } catch (error) {
+      toast.error("Failed to accept task", {
+        description: error.response?.data?.message || error.message,
+      });
+    }
   };
 
-  const handleDecline = async (assignment) => {
-    console.log("Declining assignment:", assignment.id);
-    // TODO: Call API
-    setAssignments((prev) =>
-      prev.filter((a) => a.id !== assignment.id)
-    );
+  const handleDecline = (assignment) => {
+    setSelectedAssignment(assignment);
+    setShowRejectDialog(true);
   };
 
-  const handleMarkReviewed = async (assignmentId) => {
-    console.log("Marking as reviewed:", assignmentId);
-    // TODO: Call API
-    setAssignments((prev) =>
-      prev.filter((a) => a.id !== assignmentId)
-    );
+  const confirmDecline = async (reason) => {
+    if (!selectedAssignment) return;
+    await tasksApi.rejectTask(selectedAssignment._id, reason);
+    toast.success("Task rejected", {
+      description: "The task creator has been notified",
+    });
+    setAssignments((prev) => prev.filter((a) => a._id !== selectedAssignment._id));
+    setShowRejectDialog(false);
+    setSelectedAssignment(null);
+    // Refresh in background to stay consistent
+    fetchPendingAssignments();
   };
 
   const getUrgency = (assignment) => {
@@ -89,22 +110,27 @@ const PendingAssignments = () => {
       case "urgent":
         return (
           <Badge className="bg-red-500 text-white gap-1">
-            🔴 URGENT
+            URGENT
           </Badge>
         );
       case "soon":
         return (
           <Badge className="bg-orange-500 text-white gap-1">
-            🟠 Due Soon
+            Due Soon
           </Badge>
         );
       default:
         return (
           <Badge variant="secondary">
-            ⭕ Due Later
+            Due Later
           </Badge>
         );
     }
+  };
+
+  const getPriorityBadge = (priority) => {
+    const p = (priority || "").toLowerCase();
+    return p === "high" ? "High" : p === "medium" ? "Medium" : "Low";
   };
 
   const sortedAssignments = [...assignments].sort((a, b) => {
@@ -163,7 +189,7 @@ const PendingAssignments = () => {
 
             return (
               <Card
-                key={assignment.id}
+                key={assignment._id}
                 className={`p-4 border-l-4 transition-all ${
                   urgency === "overdue"
                     ? "border-l-destructive bg-red-50"
@@ -177,12 +203,12 @@ const PendingAssignments = () => {
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <h3 className="font-semibold text-base">
-                        📋 {assignment.taskTitle}
+                        {assignment.title}
                       </h3>
                       <p className="text-sm text-muted-foreground mt-1">
                         Assigned by:{" "}
                         <span className="font-medium">
-                          {assignment.assignedByName}
+                          {assignment.createdBy?.name || "Unknown"}
                         </span>
                       </p>
                     </div>
@@ -214,18 +240,14 @@ const PendingAssignments = () => {
                     <span className="text-sm font-medium">Priority:</span>
                     <Badge
                       variant={
-                        assignment.priority === "high"
+                        (assignment.priority || "").toLowerCase() === "high"
                           ? "destructive"
-                          : assignment.priority === "medium"
+                          : (assignment.priority || "").toLowerCase() === "medium"
                             ? "secondary"
                             : "outline"
                       }
                     >
-                      {assignment.priority === "high"
-                        ? "🔴 High"
-                        : assignment.priority === "medium"
-                          ? "🟡 Medium"
-                          : "🟢 Low"}
+                      {getPriorityBadge(assignment.priority)}
                     </Badge>
                   </div>
 
@@ -270,13 +292,22 @@ const PendingAssignments = () => {
       <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{selectedAssignment?.taskTitle}</DialogTitle>
+            <DialogTitle>{selectedAssignment?.title}</DialogTitle>
             <DialogDescription>
-              Assignment from {selectedAssignment?.assignedByName}
+              Assignment from {selectedAssignment?.createdBy?.name || "Unknown"}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
+            <div>
+              <h4 className="text-sm font-medium text-muted-foreground mb-2">
+                Description
+              </h4>
+              <p className="text-sm whitespace-pre-wrap">
+                {selectedAssignment?.description || "No description"}
+              </p>
+            </div>
+
             <div>
               <h4 className="text-sm font-medium text-muted-foreground mb-2">
                 Due Date
@@ -294,16 +325,8 @@ const PendingAssignments = () => {
               <h4 className="text-sm font-medium text-muted-foreground mb-2">
                 Priority
               </h4>
-              <Badge
-                variant={
-                  selectedAssignment?.priority === "high"
-                    ? "destructive"
-                    : "secondary"
-                }
-              >
-                {selectedAssignment?.priority === "high"
-                  ? "🔴 High"
-                  : "🟡 Medium"}
+              <Badge variant="secondary">
+                {getPriorityBadge(selectedAssignment?.priority)}
               </Badge>
             </div>
 
@@ -327,6 +350,16 @@ const PendingAssignments = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <RejectTaskDialog
+        isOpen={showRejectDialog}
+        onClose={() => {
+          setShowRejectDialog(false);
+          setSelectedAssignment(null);
+        }}
+        onConfirm={confirmDecline}
+        taskTitle={selectedAssignment?.title}
+      />
     </div>
   );
 };

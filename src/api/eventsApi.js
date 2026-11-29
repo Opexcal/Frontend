@@ -58,6 +58,8 @@ export const eventsApi = {
     
   updateEventLocation: (eventId, locationData) =>
     apiClient.patch(`/events/${eventId}/location`, locationData),
+
+  suggestSlots: (data) => apiClient.post('/events/suggest-slots', data),
 };
 
 export default eventsApi;

@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { BarChart3, Users, TrendingUp, Download } from "lucide-react";
+import { BarChart3, Users, TrendingUp, Download, Flame } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Reports = () => {
@@ -24,6 +24,13 @@ const Reports = () => {
       icon: TrendingUp,
       url: "/reports/attendance",
       color: "bg-purple-500"
+    },
+    {
+      title: "Team Workload",
+      description: "Per-person capacity, deadlines and burndown",
+      icon: Flame,
+      url: "/reports/workload",
+      color: "bg-red-500"
     },
     {
       title: "Export Data",

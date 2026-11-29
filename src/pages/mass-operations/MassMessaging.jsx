@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext';
 import RecipientSelector from '../../components/RecipientSelector';
 import RichTextEditor from '../../components/RichTextEditor';
 import PreviewModal from '../../components/PreviewModal';
+import { sanitizeHtml } from '../../lib/sanitize';
 import { toast } from "sonner";
 
 const MassMessaging = () => {
@@ -203,7 +204,7 @@ await massOpsApi.sendMessage({
             </p>
             
             <div className="border rounded-lg p-4 bg-gray-50">
-              <div dangerouslySetInnerHTML={{ __html: messageData.message }} />
+              <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(messageData.message) }} />
             </div>
           </div>
         </PreviewModal>

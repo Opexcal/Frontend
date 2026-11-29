@@ -111,8 +111,20 @@ const relativeTime = formatDistanceToNow(
         </p>
       )}
     </div>
-    <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0">
+    <span className="text-xs text-muted-foreground whitespace-nowrap flex-shrink-0 flex items-center gap-1">
       {relativeTime}
+      {variant === "compact" && !notification.isRead && (
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onMarkAsRead?.(notification.id);
+          }}
+          className="p-0.5 rounded hover:bg-accent"
+          title="Mark as read"
+        >
+          <Check className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+      )}
     </span>
   </div>
 

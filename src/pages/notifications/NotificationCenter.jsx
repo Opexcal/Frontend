@@ -46,13 +46,6 @@ const REMINDER_NOTIFICATION_TYPES = [
  */
 const NotificationCenter = () => {
   const navigate = useNavigate();
-  const reminderHighlights = useMemo(() => {
-    return notifications
-      .filter((notification) =>
-        REMINDER_NOTIFICATION_TYPES.includes(notification.type)
-      )
-      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-  }, [notifications]);
   const {
     notifications,
     unreadCount,
@@ -63,6 +56,14 @@ const NotificationCenter = () => {
     loading,
     bulkMarkAsRead,
   } = useNotifications();
+
+  const reminderHighlights = useMemo(() => {
+    return notifications
+      .filter((notification) =>
+        REMINDER_NOTIFICATION_TYPES.includes(notification.type)
+      )
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  }, [notifications]);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTab, setSelectedTab] = useState("all");
