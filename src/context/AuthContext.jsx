@@ -15,12 +15,15 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
 const loadCurrentUser = useCallback(async () => {
-  const publicRoutes = ['/login', '/register', '/forgot-password', '/signup', '/reset-password'];
-  
+  const publicRoutes = ['/login', '/register', '/forgot-password', '/signup', '/reset-password', '/help'];
+
   // ✅ Fix: Use startsWith() to match routes with parameters
-  const isPublicRoute = publicRoutes.some(route => 
-    window.location.pathname.startsWith(route)
-  );
+  // '/' must be exact-matched — startsWith('/') would match every path
+  const isPublicRoute =
+    window.location.pathname === '/' ||
+    publicRoutes.some(route =>
+      window.location.pathname.startsWith(route)
+    );
   
   if (isPublicRoute) {
     setLoading(false);
