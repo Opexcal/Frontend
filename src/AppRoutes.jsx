@@ -82,6 +82,7 @@ const NotificationSettings = lazy(() => import("./pages/notifications/Notificati
 const Settings = lazy(() => import('./pages/settings/Settings'));
 const Chat = lazy(() => import("./pages/chat/Chat"));
 const ActivityFeed = lazy(() => import("./pages/activity/ActivityFeed"));
+const Documents = lazy(() => import("./pages/documents/Documents"));
 
 
 
@@ -154,6 +155,9 @@ function AppRoutes() {
 
   {/* Activity Feed (all authenticated users) */}
   <Route path="/activity" element={<ActivityFeed />} />
+
+  {/* Documents (all authenticated users; scoped by org/group membership) */}
+  <Route path="/documents" element={<Documents />} />
 
   {/* Team Management (Admin/Manager only) */}
   <Route path="/team/dashboard" element={<ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}><TeamDashboard /></ProtectedRoute>} />

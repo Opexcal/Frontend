@@ -2,8 +2,11 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
+import { Badge } from "@/components/ui/badge";
 import { groupsApi } from "../../../api/groupsApi";
+import { documentsApi } from "../../../api/documentsApi";
 import AddMembersModal from "./AddMembersModal"; // Import the new modal
+import { FileText, ExternalLink, Download } from "lucide-react";
 
 const GroupDetails = () => {
   const { id } = useParams();
@@ -12,6 +15,7 @@ const GroupDetails = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [addMembersModalOpen, setAddMembersModalOpen] = useState(false);
+  const [documents, setDocuments] = useState([]);
 
   useEffect(() => {
     if (!id) {
@@ -20,6 +24,9 @@ const GroupDetails = () => {
       return;
     }
     fetchGroup();
+    documentsApi.list(id)
+      .then((res) => setDocuments(res?.data?.documents || []))
+      .catch(() => setDocuments([]));
   }, [id]);
 
 const fetchGroup = async () => {
@@ -181,6 +188,47 @@ const fetchGroup = async () => {
                 </div>
               )}
             </div>
+          </Card>
+
+          <Card className="p-4">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <h4 className="text-lg font-medium">Group Documents</h4>
+                <Badge variant="secondary">{documents.length}</Badge>
+              </div>
+              <Link to="/documents">
+                <Button variant="outline" size="sm">Manage in Documents</Button>
+              </Link>
+            </div>
+            {documents.length === 0 ? (
+              <p className="text-sm text-muted-foreground py-4 text-center">
+                No documents shared with this group yet.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {documents.map((doc) => (
+                  <div key={doc.id} className="flex items-center gap-3 rounded-lg border px-3 py-2">
+                    <FileText className="h-4 w-4 text-primary shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium truncate">{doc.title}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {doc.fileName} · {doc.uploader?.name}
+                      </p>
+                    </div>
+                    <Button variant="ghost" size="icon" asChild title="Open">
+                      <a href={documentsApi.fileUrl(doc.id)} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </Button>
+                    <Button variant="ghost" size="icon" asChild title="Download">
+                      <a href={documentsApi.fileUrl(doc.id)} download={doc.fileName}>
+                        <Download className="h-4 w-4" />
+                      </a>
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </Card>
         </main>
       </div>
