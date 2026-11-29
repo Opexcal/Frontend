@@ -59,13 +59,13 @@ const ActivityFeed = () => {
   useEffect(() => {
     fetchFeed();
     const handler = () => fetchFeed();
-    window.addEventListener("opexcal:refresh-events", handler);
-    window.addEventListener("opexcal:refresh-tasks", handler);
-    window.addEventListener("opexcal:refresh-notifications", handler);
+    window.addEventListener("cadence:refresh-events", handler);
+    window.addEventListener("cadence:refresh-tasks", handler);
+    window.addEventListener("cadence:refresh-notifications", handler);
     return () => {
-      window.removeEventListener("opexcal:refresh-events", handler);
-      window.removeEventListener("opexcal:refresh-tasks", handler);
-      window.removeEventListener("opexcal:refresh-notifications", handler);
+      window.removeEventListener("cadence:refresh-events", handler);
+      window.removeEventListener("cadence:refresh-tasks", handler);
+      window.removeEventListener("cadence:refresh-notifications", handler);
     };
   }, []);
 

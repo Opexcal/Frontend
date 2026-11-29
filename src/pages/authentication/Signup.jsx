@@ -79,7 +79,7 @@ const handleSubmit = async (e) => {
     });
     
     // ✅ SUCCESS - Show toast
-   toast.success("Welcome to OpexCal! 🎉", {
+   toast.success("Welcome to Cadence! 🎉", {
         description: `Account created for ${userData.name}`,
       });
     
@@ -113,7 +113,7 @@ const handleSubmit = async (e) => {
     <div className="w-full max-w-md animate-fade-in py-8">
       <Card className="border-none shadow-none">
         <CardHeader className="text-center space-y-2">
-          <CardTitle className="text-4xl font-display">Welcome to OpexCal</CardTitle>
+          <CardTitle className="text-4xl font-display">Welcome to Cadence</CardTitle>
           <CardDescription className="text-foreground text-md">
             Get started - it's free. No credit card needed.
           </CardDescription>

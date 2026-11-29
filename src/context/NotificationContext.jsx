@@ -283,8 +283,8 @@ const fetchNotifications = async () => {
       }
     };
 
-    window.addEventListener('opexcal:refresh-notifications', handler);
-    return () => window.removeEventListener('opexcal:refresh-notifications', handler);
+    window.addEventListener('cadence:refresh-notifications', handler);
+    return () => window.removeEventListener('cadence:refresh-notifications', handler);
   }, [user, authLoading]);
 
   return (

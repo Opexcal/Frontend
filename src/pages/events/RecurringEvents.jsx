@@ -45,11 +45,11 @@ const RecurringEvents = () => {
     const handler = () => fetchSeries();
     window.addEventListener("eventCreated", handler);
     window.addEventListener("eventUpdated", handler);
-    window.addEventListener("opexcal:refresh-events", handler);
+    window.addEventListener("cadence:refresh-events", handler);
     return () => {
       window.removeEventListener("eventCreated", handler);
       window.removeEventListener("eventUpdated", handler);
-      window.removeEventListener("opexcal:refresh-events", handler);
+      window.removeEventListener("cadence:refresh-events", handler);
     };
   }, []);
 

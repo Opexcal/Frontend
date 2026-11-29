@@ -104,7 +104,7 @@ const handleCreateEvent = async () => {
       toast.success("Mass event created", {
         description: `Successfully created event for ${recipientCount} recipient${recipientCount !== 1 ? 's' : ''}.`,
       });
-      window.dispatchEvent(new Event('opexcal:refresh-notifications'));
+      window.dispatchEvent(new Event('cadence:refresh-notifications'));
     } 
     // If only individual users, create individual events
     else if (eventData.selectedUsers.length > 0) {
@@ -128,7 +128,7 @@ const handleCreateEvent = async () => {
       toast.success("Event created", {
         description: `Successfully created event for ${recipientCount} recipient${recipientCount !== 1 ? 's' : ''}.`,
       });
-      window.dispatchEvent(new Event('opexcal:refresh-notifications'));
+      window.dispatchEvent(new Event('cadence:refresh-notifications'));
     }
 
     // Reset form

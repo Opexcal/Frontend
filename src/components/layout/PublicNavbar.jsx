@@ -31,7 +31,7 @@ export const PublicNavbar = ({ showSignUp = true, showLogin = true }) => {
                 <Link to="/help/login">Can't log in?</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
-                <a href="mailto:support@opexcal.io">Contact Support</a>
+                <a href="mailto:support@cadence.app">Contact Support</a>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -152,29 +152,29 @@ export const ChatProvider = ({ children }) => {
       toast.info(`New task assigned`, {
         description: `${assignedBy || 'Someone'} assigned you: "${task?.title || 'Untitled'}"`,
       });
-      window.dispatchEvent(new Event('opexcal:refresh-tasks'));
+      window.dispatchEvent(new Event('cadence:refresh-tasks'));
     });
 
     socket.on('task:response', ({ status, responderName }) => {
       toast.success('Task update', {
         description: `${responderName || 'Someone'} marked a task as ${status}`,
       });
-      window.dispatchEvent(new Event('opexcal:refresh-tasks'));
+      window.dispatchEvent(new Event('cadence:refresh-tasks'));
     });
 
-    socket.on('task:updated', () => window.dispatchEvent(new Event('opexcal:refresh-tasks')));
-    socket.on('task:deleted', () => window.dispatchEvent(new Event('opexcal:refresh-tasks')));
+    socket.on('task:updated', () => window.dispatchEvent(new Event('cadence:refresh-tasks')));
+    socket.on('task:deleted', () => window.dispatchEvent(new Event('cadence:refresh-tasks')));
 
     socket.on('event:invite', ({ event, invitedBy }) => {
       toast.info('Event invitation', {
         description: `${invitedBy || 'Someone'} invited you to "${event?.title || 'Untitled'}"`,
       });
-      window.dispatchEvent(new Event('opexcal:refresh-events'));
+      window.dispatchEvent(new Event('cadence:refresh-events'));
     });
 
-    socket.on('event:created', () => window.dispatchEvent(new Event('opexcal:refresh-events')));
-    socket.on('event:updated', () => window.dispatchEvent(new Event('opexcal:refresh-events')));
-    socket.on('event:deleted', () => window.dispatchEvent(new Event('opexcal:refresh-events')));
+    socket.on('event:created', () => window.dispatchEvent(new Event('cadence:refresh-events')));
+    socket.on('event:updated', () => window.dispatchEvent(new Event('cadence:refresh-events')));
+    socket.on('event:deleted', () => window.dispatchEvent(new Event('cadence:refresh-events')));
 
     socket.on('event:rsvp', ({ userName, status }) => {
       toast.info('RSVP update', {

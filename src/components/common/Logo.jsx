@@ -1,6 +1,6 @@
 import { Asterisk } from "lucide-react";
 import { Link } from "react-router-dom";
-import Image from "../../../public/OpexCal.svg";
+import Image from "../../../public/cadence.svg";
 export const Logo = ({ size = "md", showText = true, className = "" }) => {
   const sizeClasses = {
     sm: "h-6 w-6",
@@ -21,7 +21,7 @@ export const Logo = ({ size = "md", showText = true, className = "" }) => {
       </div>
       {showText && (
         <span className={`font-display font-semibold text-primary ${textSizes[size]}`}>
-          OpexCal
+          Cadence
         </span>
       )}
     </Link>

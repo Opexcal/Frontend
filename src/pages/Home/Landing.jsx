@@ -119,7 +119,7 @@ const Landing = () => {
             Ready to get started?
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Join thousands of teams already using OpexCal to stay organized.
+            Join thousands of teams already using Cadence to stay organized.
           </p>
           <div className="mt-8">
             <Button size="lg" asChild>
@@ -146,7 +146,7 @@ const Landing = () => {
             </Link>
           </div>
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} OpexCal. All rights reserved.
+            © {new Date().getFullYear()} Cadence. All rights reserved.
           </p>
         </div>
       </footer>

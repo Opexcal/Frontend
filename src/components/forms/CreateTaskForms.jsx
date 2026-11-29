@@ -92,7 +92,7 @@ const handleSubmit = async (e) => {
     toast.success("Task created", {
       description: "Your task has been created and assignees notified.",
     });
-    window.dispatchEvent(new Event('opexcal:refresh-notifications'));
+    window.dispatchEvent(new Event('cadence:refresh-notifications'));
     onClose();
     navigate(`/tasks/${response.data.task._id}`);
   } catch (error) {

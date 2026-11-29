@@ -34,7 +34,7 @@ const HelpCenter = () => {
             <Card className="mb-8">
               <CardContent className="p-6 space-y-6">
                 <div className="space-y-4">
-                  <p className="text-foreground font-medium">OpexCal Help Center</p>
+                  <p className="text-foreground font-medium">Cadence Help Center</p>
                   <p className="text-muted-foreground">
                     Having trouble logging in or accessing your dashboard?
                   </p>
@@ -59,10 +59,10 @@ const HelpCenter = () => {
                   <p className="text-foreground">
                     Other issues? Email us at{" "}
                     <a 
-                      href="mailto:support@opexcal.io" 
+                      href="mailto:support@cadence.app" 
                       className="text-primary hover:underline font-medium"
                     >
-                      support@opexcal.io
+                      support@cadence.app
                     </a>
                   </p>
                 </div>
@@ -74,7 +74,7 @@ const HelpCenter = () => {
               <section id="check-url">
                 <h2 className="text-xl font-semibold mb-3">Check the URL</h2>
                 <p className="text-muted-foreground">
-                  Make sure you're visiting the correct OpexCal login page. Your organization may have a custom subdomain (e.g., yourcompany.opexcal.io).
+                  Make sure you're visiting the correct Cadence login page. Your organization may have a custom subdomain (e.g., yourcompany.cadence.app).
                 </p>
               </section>
 

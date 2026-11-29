@@ -237,7 +237,7 @@ const handleSaveChanges = async () => {
                 type="email"
                 value={formData.email}
                 onChange={handleInputChange}
-                placeholder="john.doe@opexcal.com"
+                placeholder="john.doe@cadence.app"
                 disabled // Email usually shouldn't be editable
               />
               <p className="text-xs text-muted-foreground">
@@ -397,7 +397,7 @@ const handleSaveChanges = async () => {
             Calendar Sync
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Subscribe to your OpexCal events in Google Calendar, Outlook, or Apple Calendar.
+            Subscribe to your Cadence events in Google Calendar, Outlook, or Apple Calendar.
             Events you can see (public, your groups, and ones you're invited to) will appear automatically.
           </p>
           {feedLoading ? (

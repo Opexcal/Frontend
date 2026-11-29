@@ -111,7 +111,7 @@ const MassTaskCreation = () => {
       toast.success("Mass tasks created", {
         description: `Successfully created tasks for ${recipientCount} assignee${recipientCount !== 1 ? 's' : ''}.`,
       });
-      window.dispatchEvent(new Event('opexcal:refresh-notifications'));
+      window.dispatchEvent(new Event('cadence:refresh-notifications'));
 
       // Reset form
       setTaskData({

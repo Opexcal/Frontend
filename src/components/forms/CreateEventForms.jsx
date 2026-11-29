@@ -192,7 +192,7 @@ const handleSubmit = async (e) => {
       window.dispatchEvent(new CustomEvent('eventCreated', { detail: response.data }));
     }
 
-    window.dispatchEvent(new Event('opexcal:refresh-notifications'));
+    window.dispatchEvent(new Event('cadence:refresh-notifications'));
     
     onClose();
     
