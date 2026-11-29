@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -68,9 +69,9 @@ const DocRow = ({ doc, canDelete, onDelete }) => {
         )}
       </div>
       <Button variant="ghost" size="icon" asChild title="Open">
-        <a href={documentsApi.fileUrl(doc.id)} target="_blank" rel="noopener noreferrer">
+        <Link to={`/documents/${doc.id}`}>
           <ExternalLink className="h-4 w-4" />
-        </a>
+        </Link>
       </Button>
       <Button variant="ghost" size="icon" asChild title="Download">
         <a href={documentsApi.fileUrl(doc.id)} download={doc.fileName}>

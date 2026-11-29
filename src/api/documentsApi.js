@@ -9,6 +9,12 @@ export const documentsApi = {
   // Browser-navigable URL — auth cookie is sent on top-level navigation
   fileUrl: (id) => `${API_URL}/documents/${id}/file`,
 
+  get: (id) => apiClient.get(`/documents/${id}`),
+
+  // Authenticated blob fetch for in-app preview
+  fileBlob: (id) =>
+    apiClient.get(`/documents/${id}/file`, { responseType: 'blob' }),
+
   upload: (formData) =>
     apiClient.post('/documents', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },

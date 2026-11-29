@@ -216,9 +216,9 @@ const fetchGroup = async () => {
                       </p>
                     </div>
                     <Button variant="ghost" size="icon" asChild title="Open">
-                      <a href={documentsApi.fileUrl(doc.id)} target="_blank" rel="noopener noreferrer">
+                      <Link to={`/documents/${doc.id}`}>
                         <ExternalLink className="h-4 w-4" />
-                      </a>
+                      </Link>
                     </Button>
                     <Button variant="ghost" size="icon" asChild title="Download">
                       <a href={documentsApi.fileUrl(doc.id)} download={doc.fileName}>
