@@ -2,46 +2,94 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PublicNavbar } from "@/components/layout/PublicNavbar";
-import { 
-  Calendar, 
-  CheckSquare, 
-  Users, 
-  Bell, 
-  BarChart3, 
+import {
+  Calendar,
+  CalendarClock,
+  CalendarSync,
+  CheckSquare,
+  Users,
+  Bell,
+  BarChart3,
   Shield,
-  ArrowRight
+  ArrowRight,
+  Zap,
+  MessageSquare,
+  FileText,
+  Activity,
+  Megaphone,
+  Repeat,
 } from "lucide-react";
 
 const features = [
   {
     icon: Calendar,
     title: "Unified Calendar",
-    description: "Day, week, and month views with 24-hour daily breakdowns. See everything at a glance.",
+    description: "Day, week, and month views with recurring events, reminders, and RSVP tracking.",
+  },
+  {
+    icon: Repeat,
+    title: "Recurring Events",
+    description: "Daily, weekly, or monthly series that expand automatically — standups, reviews, rituals.",
+  },
+  {
+    icon: CalendarClock,
+    title: "Smart Scheduling",
+    description: "Find a time that works — see attendee availability and get suggested open slots instantly.",
+  },
+  {
+    icon: CalendarSync,
+    title: "Calendar Sync",
+    description: "Subscribe your personal Google, Outlook, or Apple calendar via a private ICS feed.",
   },
   {
     icon: CheckSquare,
     title: "Task Management",
-    description: "Create, assign, and track tasks with priority levels, due dates, and progress status.",
+    description: "Assign tasks with priorities, due dates, comments, reminders, and acceptance flows.",
   },
   {
-    icon: Users,
-    title: "Team Collaboration",
-    description: "Group events, mass messaging, and delegation flows for seamless teamwork.",
+    icon: Zap,
+    title: "Sprints",
+    description: "Time-boxed work cycles with boards, progress tracking, and per-person task breakdowns.",
+  },
+  {
+    icon: MessageSquare,
+    title: "Real-Time Team Chat",
+    description: "Live messaging with @mentions, reply threads, pinned messages, file sharing, and presence.",
+  },
+  {
+    icon: FileText,
+    title: "Document Library",
+    description: "Share PRDs, specs, and files org-wide or scoped to specific groups only.",
+  },
+  {
+    icon: Activity,
+    title: "Activity Feed",
+    description: "One stream of everything happening — assignments, RSVPs, comments, and admin actions.",
+  },
+  {
+    icon: BarChart3,
+    title: "Dashboards & Analytics",
+    description: "Workload heatmaps, burndown charts, team productivity, and per-member drill-downs.",
   },
   {
     icon: Bell,
     title: "Smart Notifications",
-    description: "Configurable in-app and email reminders to never miss an important deadline.",
+    description: "In-app alerts plus email reminders for tasks, events, and mentions — never miss a deadline.",
   },
   {
-    icon: BarChart3,
-    title: "Progress Tracking",
-    description: "Visual dashboards and reports to monitor team workload and completion rates.",
+    icon: Megaphone,
+    title: "Mass Operations",
+    description: "Create tasks, events, and announcements for the whole team or specific groups at once.",
+  },
+  {
+    icon: Users,
+    title: "Team Collaboration",
+    description: "Groups with their own calendars, chats, documents, and shared workloads.",
   },
   {
     icon: Shield,
     title: "Role-Based Access",
-    description: "Fine-grained permissions for Super Admin, Admin, Staff, and Viewer roles.",
+    description: "Fine-grained permissions for Super Admin, Admin, Staff, and Unassigned roles.",
   },
 ];
 
@@ -83,16 +131,16 @@ const Landing = () => {
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-display font-semibold text-foreground">
-              Solutions for every team.
+              Everything your team needs.
               <br />
-              Powered by one platform.
+              On one platform.
             </h2>
             <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
-              Everything you need to keep your organization running smoothly.
+              From standups to sprints, chat to documents — the complete workspace for modern teams.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {features.map((feature, index) => (
               <Card 
                 key={feature.title} 
