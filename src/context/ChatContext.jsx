@@ -89,10 +89,17 @@ export const ChatProvider = ({ children }) => {
     }
 
     const socket = io(getSocketUrl(), {
+      auth: { token: localStorage.getItem('authToken') || undefined },
       withCredentials: true,
       transports: ['websocket', 'polling'],
     });
     socketRef.current = socket;
+
+    socket.on('connect_error', (err) => {
+      if (import.meta.env.DEV) {
+        console.error('Chat socket connection error:', err.message);
+      }
+    });
 
     socket.on('connect', () => {
       refreshConversations();

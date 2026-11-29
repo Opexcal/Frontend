@@ -30,6 +30,10 @@ const loadCurrentUser = useCallback(async () => {
   try {
     const res = await authApi.getMe();
     const apiUser = res.data?.user || res.user || res.data || res;
+
+    if (res.data?.token || res.token) {
+      localStorage.setItem('authToken', res.data?.token || res.token);
+    }
     
     if (!apiUser || !apiUser.email) {
       throw new Error('Invalid user data received');
@@ -46,6 +50,7 @@ const loadCurrentUser = useCallback(async () => {
       console.error('loadCurrentUser error:', err);
     }
     
+    localStorage.removeItem('authToken');
     setUser(null);
   } finally {
     setLoading(false);
@@ -60,6 +65,8 @@ const loadCurrentUser = useCallback(async () => {
     const res = await authApi.login(credentials);
 
     const userData = res.data?.user || res.user;
+    const token = res.data?.token || res.token;
+    if (token) localStorage.setItem('authToken', token);
 
     if (!userData) {
       throw new Error('No user data received');
@@ -79,6 +86,8 @@ const loadCurrentUser = useCallback(async () => {
     const res = await authApi.register(data);
 
     const userData = res.data?.user || res.user;
+    const token = res.data?.token || res.token;
+    if (token) localStorage.setItem('authToken', token);
 
     if (!userData) {
       throw new Error('No user data received');
@@ -101,6 +110,7 @@ const loadCurrentUser = useCallback(async () => {
         console.error('Logout error:', error);
       }
     } finally {
+      localStorage.removeItem('authToken');
       setUser(null);
     }
   };
