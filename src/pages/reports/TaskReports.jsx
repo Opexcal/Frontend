@@ -134,14 +134,14 @@ console.log('Frontend data:', tasksByStatus.data);
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-display font-semibold text-foreground">Task Reports</h1>
+      <div className="flex min-w-0 flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-display font-semibold text-foreground sm:text-3xl">Task Reports</h1>
           <p className="text-muted-foreground mt-1">Task completion analytics and insights</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
           <Select value={dateRange} onValueChange={setDateRange}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-full sm:w-[180px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -14,25 +14,26 @@ const HelpCenter = () => {
     <div className="min-h-screen bg-background">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center">
-          <div className="flex items-center gap-3">
-            <Logo size="md" />
-            <span className="text-lg text-muted-foreground">Help Center</span>
+        <div className="container flex h-14 items-center px-4 sm:h-16">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Logo to="/" size="sm" showText={false} className="shrink-0 sm:hidden" />
+            <Logo to="/" size="md" className="hidden shrink-0 sm:flex" />
+            <span className="truncate text-base text-muted-foreground sm:text-lg">Help Center</span>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="container py-12">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
+      <main className="container px-4 py-8 sm:py-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-4 lg:gap-12">
           {/* Article Content */}
           <article className="lg:col-span-3 animate-fade-in">
-            <h1 className="text-3xl font-display font-semibold text-foreground mb-8">
+            <h1 className="mb-6 text-2xl font-display font-semibold text-foreground sm:mb-8 sm:text-3xl">
               I can't log in my account
             </h1>
 
             <Card className="mb-8">
-              <CardContent className="p-6 space-y-6">
+              <CardContent className="space-y-5 p-4 sm:space-y-6 sm:p-6">
                 <div className="space-y-4">
                   <p className="text-foreground font-medium">Cadence Help Center</p>
                   <p className="text-muted-foreground">

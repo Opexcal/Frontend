@@ -132,9 +132,9 @@ const todaysEvents = upcomingEvents.filter(event =>
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-display font-semibold text-foreground">
+      <div className="flex min-w-0 flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-display font-semibold text-foreground sm:text-3xl">
             Welcome back, {user?.name || "User"}!
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -142,7 +142,7 @@ const todaysEvents = upcomingEvents.filter(event =>
           </p>
         </div>
         <Select value={dateRange} onValueChange={setDateRange}>
-          <SelectTrigger className="w-[180px]">
+          <SelectTrigger className="w-full sm:w-[180px]">
             <SelectValue placeholder="Select date range" />
           </SelectTrigger>
           <SelectContent>

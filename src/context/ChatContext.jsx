@@ -33,12 +33,15 @@ export const ChatProvider = ({ children }) => {
   const [typingUsers, setTypingUsers] = useState([]);
   const [pinnedMessages, setPinnedMessages] = useState([]);
   const [onlineUsers, setOnlineUsers] = useState([]);
+  const [socketConnected, setSocketConnected] = useState(false);
   const socketRef = useRef(null);
   const activeRef = useRef(null);
   const typingTimeoutRef = useRef(null);
   const selectConversationRef = useRef(null);
   const loadPinnedRef = useRef(null);
+  const userRef = useRef(user);
 
+  userRef.current = user;
   activeRef.current = activeConversationId;
 
   // Replace an optimistic temp message with the server-confirmed one
@@ -47,7 +50,7 @@ export const ChatProvider = ({ children }) => {
       if (prev.some((m) => m.id === msg.id)) return prev;
       const isTemp = (m) => typeof m.id === 'string' && m.id.startsWith('temp-');
       const withoutTemp =
-        msg.senderId === user?.id
+        msg.senderId === userRef.current?.id
           ? prev.filter(
               (m) =>
                 !(
@@ -59,11 +62,12 @@ export const ChatProvider = ({ children }) => {
           : prev;
       return [...withoutTemp, msg];
     });
-  }, [user]);
+  }, []);
 
   // Load conversations
   const refreshConversations = useCallback(async () => {
-    if (!user || user.isPlatformAdmin) return;
+    const current = userRef.current;
+    if (!current || current.isPlatformAdmin) return;
     try {
       setLoadingConversations(true);
       const res = await chatApi.getConversations();
@@ -73,15 +77,20 @@ export const ChatProvider = ({ children }) => {
     } finally {
       setLoadingConversations(false);
     }
-  }, [user]);
+  }, []);
 
-  // Socket lifecycle
+  // Socket lifecycle — keyed on stable user primitives so a new user object
+  // identity (e.g. after refreshUser) doesn't tear down the socket.
+  const userId = user?.id;
+  const isPlatformAdmin = user?.isPlatformAdmin;
   useEffect(() => {
-    if (!user || user.isPlatformAdmin) {
+    const current = userRef.current;
+    if (!current || current.isPlatformAdmin) {
       if (socketRef.current) {
         socketRef.current.disconnect();
         socketRef.current = null;
       }
+      setSocketConnected(false);
       setConversations([]);
       setMessages([]);
       setActiveConversationId(null);
@@ -95,14 +104,16 @@ export const ChatProvider = ({ children }) => {
     });
     socketRef.current = socket;
 
+    socket.on('connect', () => {
+      setSocketConnected(true);
+      refreshConversations();
+    });
+    socket.on('disconnect', () => setSocketConnected(false));
+
     socket.on('connect_error', (err) => {
       if (import.meta.env.DEV) {
         console.error('Chat socket connection error:', err.message);
       }
-    });
-
-    socket.on('connect', () => {
-      refreshConversations();
     });
 
     socket.on('message:new', (message) => {
@@ -141,7 +152,7 @@ export const ChatProvider = ({ children }) => {
     });
 
     socket.on('typing', ({ conversationId, userId: typingUserId, isTyping }) => {
-      if (conversationId !== activeRef.current || typingUserId === user.id) return;
+      if (conversationId !== activeRef.current || typingUserId === userRef.current?.id) return;
       setTypingUsers((prev) => {
         if (isTyping) {
           return prev.includes(typingUserId) ? prev : [...prev, typingUserId];
@@ -212,7 +223,9 @@ export const ChatProvider = ({ children }) => {
           label: 'View',
           onClick: () => {
             selectConversationRef.current?.(conversationId);
-            window.location.href = `/chat/${conversationId}`;
+            window.dispatchEvent(
+              new CustomEvent('cadence:navigate', { detail: `/chat/${conversationId}` })
+            );
           }
         }
       });
@@ -228,8 +241,9 @@ export const ChatProvider = ({ children }) => {
     return () => {
       socket.disconnect();
       socketRef.current = null;
+      setSocketConnected(false);
     };
-  }, [user, refreshConversations, appendServerMessage]);
+  }, [userId, isPlatformAdmin, refreshConversations, appendServerMessage]);
 
   // Select conversation + load messages
   const selectConversation = useCallback(
@@ -313,8 +327,9 @@ export const ChatProvider = ({ children }) => {
   const sendMessage = useCallback(
     (content, extras = {}) => {
       const convId = activeRef.current;
+      const currentUser = userRef.current;
       const trimmed = (content || '').trim();
-      if (!convId || (!trimmed && !extras.attachment)) return;
+      if (!convId || !currentUser || (!trimmed && !extras.attachment)) return;
       const socket = socketRef.current;
       const { replyToId = null, attachment = null } = extras;
 
@@ -323,12 +338,12 @@ export const ChatProvider = ({ children }) => {
         id: `temp-${Date.now()}`,
         conversationId: convId,
         content: trimmed || (attachment ? `[Attachment: ${attachment.name}]` : ''),
-        senderId: user.id,
+        senderId: currentUser.id,
         replyToId,
         replyTo: extras.replyTo || null,
         attachment,
         createdAt: new Date().toISOString(),
-        sender: { id: user.id, name: user.name, email: user.email, role: user.role },
+        sender: { id: currentUser.id, name: currentUser.name, email: currentUser.email, role: currentUser.role },
       };
       setMessages((prev) => [...prev, optimistic]);
 
@@ -355,7 +370,7 @@ export const ChatProvider = ({ children }) => {
           });
       }
     },
-    [user, appendServerMessage]
+    [appendServerMessage]
   );
 
   const sendTyping = useCallback((isTyping) => {
@@ -375,7 +390,7 @@ export const ChatProvider = ({ children }) => {
     [conversations]
   );
 
-  const value = {
+  const value = useMemo(() => ({
     conversations,
     activeConversationId,
     messages,
@@ -386,14 +401,32 @@ export const ChatProvider = ({ children }) => {
     pinnedMessages,
     onlineUsers,
     totalUnread,
-    socketConnected: socketRef.current?.connected ?? false,
+    socketConnected,
     refreshConversations,
     selectConversation,
     loadOlderMessages,
     sendMessage,
     sendTyping,
     togglePin,
-  };
+  }), [
+    conversations,
+    activeConversationId,
+    messages,
+    loadingConversations,
+    loadingMessages,
+    hasMoreMessages,
+    typingUsers,
+    pinnedMessages,
+    onlineUsers,
+    totalUnread,
+    socketConnected,
+    refreshConversations,
+    selectConversation,
+    loadOlderMessages,
+    sendMessage,
+    sendTyping,
+    togglePin,
+  ]);
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 };

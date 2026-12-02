@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  Hash, Users, Send, MessageSquare, Pin, PinOff, Reply,
+  Hash, Users, Send, MessageSquare, Pin, PinOff, Reply, ArrowLeft,
   Paperclip, X, FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -210,7 +210,7 @@ const ConversationList = ({ conversations, activeId, onSelect, loading }) => {
   );
 };
 
-const MessagePane = ({ conversation }) => {
+const MessagePane = ({ conversation, onBack }) => {
   const {
     messages,
     loadingMessages,
@@ -340,6 +340,16 @@ const MessagePane = ({ conversation }) => {
   return (
     <div className="flex flex-col h-full min-h-0">
       <div className="flex items-center gap-3 border-b px-4 py-3">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 shrink-0 md:hidden"
+          onClick={onBack}
+          aria-label="Back to chats"
+        >
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
         {conversation?.type === 'GENERAL' ? (
           <Hash className="h-5 w-5 text-primary flex-shrink-0" />
         ) : (
@@ -538,8 +548,8 @@ const Chat = () => {
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex flex-col md:flex-row gap-4 p-4">
-      <Card className="w-full md:w-72 shrink-0 flex flex-col overflow-hidden md:max-h-full">
+    <div className="flex h-[calc(100dvh-7rem)] min-h-[24rem] w-full min-w-0 flex-col gap-3 md:flex-row md:gap-4">
+      <Card className={`w-full min-w-0 shrink-0 flex-col overflow-hidden md:flex md:w-72 ${conversationId ? 'hidden' : 'flex'}`}>
         <div className="px-4 py-3 border-b">
           <h1 className="text-base font-semibold">Chats</h1>
           {onlineUsers.length > 0 && (
@@ -549,7 +559,7 @@ const Chat = () => {
             </p>
           )}
         </div>
-        <ScrollArea className="flex-1 max-h-[300px] md:max-h-full">
+        <ScrollArea className="min-h-0 flex-1">
           <ConversationList
             conversations={conversations}
             activeId={conversationId || activeConversationId}
@@ -559,9 +569,9 @@ const Chat = () => {
         </ScrollArea>
       </Card>
 
-      <Card className="flex-1 flex flex-col overflow-hidden min-w-0 h-full md:h-auto">
+      <Card className={`min-w-0 flex-1 flex-col overflow-hidden ${conversationId ? 'flex' : 'hidden md:flex'}`}>
         {activeConversation ? (
-          <MessagePane conversation={activeConversation} />
+          <MessagePane conversation={activeConversation} onBack={() => navigate('/chat')} />
         ) : (
           <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
             <MessageSquare className="h-12 w-12 mb-3 opacity-40" />

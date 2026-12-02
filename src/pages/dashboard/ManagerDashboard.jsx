@@ -360,21 +360,21 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
   // Loading state
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="w-full min-w-0 max-w-full space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
+      <div className="flex min-w-0 flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="w-full min-w-0 sm:w-auto">
           <h1 className="text-2xl sm:text-3xl font-display font-semibold text-foreground">
             Organization Overview
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground mt-1">
+          <p className="mt-1 max-w-full break-words text-sm text-muted-foreground sm:text-base">
             Comprehensive view of your organization's metrics and performance
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
          <DropdownMenu>
   <DropdownMenuTrigger asChild>
-    <Button variant="outline" className="gap-2">
+    <Button variant="outline" className="max-w-full gap-2 px-2 text-xs sm:px-4 sm:text-sm">
       <Calendar className="h-4 w-4" />
       This {timeFilter.charAt(0).toUpperCase() + timeFilter.slice(1)}
     </Button>
@@ -391,11 +391,11 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
     </DropdownMenuItem>
   </DropdownMenuContent>
 </DropdownMenu>
-          <Button variant="outline" className="gap-2" onClick={handleExportReport}>
+          <Button variant="outline" className="max-w-full gap-2 px-2 text-xs sm:px-4 sm:text-sm" onClick={handleExportReport}>
   <Download className="h-4 w-4" />
   Export Report
 </Button>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" className="max-w-full px-2 text-xs sm:px-3 sm:text-sm" asChild>
             <Link to="/admin/dashboard">
               <Settings className="h-4 w-4 mr-2" />
               Admin Console

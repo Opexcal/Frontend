@@ -89,14 +89,16 @@ const DashboardLayout = () => {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full">
+      <div className="min-h-screen flex w-full min-w-0">
         <DashboardSidebar />
-        <div className="flex-1 flex flex-col">
-          <header className="sticky top-0 z-40 h-14 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="flex h-full items-center justify-between px-4">
-              <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-40 h-14 min-w-0 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <div className="flex h-full min-w-0 items-center justify-between gap-2 px-3 sm:px-4">
+              <div className="flex min-w-0 items-center gap-2 sm:gap-4">
                 <SidebarTrigger />
-                <Breadcrumbs />
+                <div className="min-w-0 overflow-x-auto whitespace-nowrap">
+                  <Breadcrumbs />
+                </div>
                 
                 {/* <div className="relative hidden md:block">
                   <form onSubmit={handleSearch} className="relative hidden md:block">
@@ -110,7 +112,7 @@ const DashboardLayout = () => {
       </form>
                 </div> */}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2">
 
   <NotificationErrorBoundary>
     <NotificationDropdown />
@@ -118,7 +120,7 @@ const DashboardLayout = () => {
 </div>
             </div>
  </header>
-          <main className="flex-1 overflow-auto p-6">
+          <main className="w-full min-w-0 max-w-full flex-1 overflow-x-hidden overflow-y-auto p-3 sm:p-6">
             <Suspense fallback={<RouteLoadingScreen />}>
             <Outlet />
             </Suspense>

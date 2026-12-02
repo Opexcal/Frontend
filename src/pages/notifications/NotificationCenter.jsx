@@ -337,8 +337,8 @@ const NotificationCenter = () => {
         {!loading && (
         <div className="mb-6">
           <Tabs value={selectedTab} onValueChange={setSelectedTab}>
-            <div className="flex items-center justify-between mb-4">
-              <TabsList>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <TabsList className="grid w-full grid-cols-1 sm:w-auto sm:grid-cols-3">
                 <TabsTrigger value="all">
                   All Notifications
                 </TabsTrigger>
@@ -355,9 +355,9 @@ const NotificationCenter = () => {
 )}
 
               {/* Filters */}
-              <div className="flex items-center gap-2">
+              <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                 <Select value={filterType} onValueChange={setFilterType}>
-  <SelectTrigger className="w-[180px]">
+  <SelectTrigger className="w-full sm:w-[180px]">
     <Filter className="h-4 w-4 mr-2" />
     <SelectValue />
   </SelectTrigger>
@@ -373,7 +373,7 @@ const NotificationCenter = () => {
 </Select>
 
                 <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-[150px]">
+                  <SelectTrigger className="w-full sm:w-[150px]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

@@ -231,7 +231,7 @@ const formatTasks = (tasks) => {
           <Filter className="h-4 w-4 text-muted-foreground" />
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -243,7 +243,7 @@ const formatTasks = (tasks) => {
           </Select>
 
           <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -259,7 +259,7 @@ const formatTasks = (tasks) => {
   onValueChange={setAssigneeFilter}
   disabled={membersLoading || teamMembers.length === 0}
 >
-  <SelectTrigger className="w-[150px]">
+  <SelectTrigger className="w-full sm:w-[150px]">
     <SelectValue
       placeholder={
         membersLoading

@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { notificationsApi } from '@/api/notificationsApi';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
@@ -14,6 +14,13 @@ export const NotificationProvider = ({ children }) => {
   const [isTabVisible, setIsTabVisible] = useState(!document.hidden);
   const [hasFetchedOnMount, setHasFetchedOnMount] = useState(false);
   const MAX_RETRIES = 3;
+  const userRef = useRef(user);
+  const retryCountRef = useRef(0);
+  const fetchNotificationsRef = useRef(null);
+  const notificationsRef = useRef(notifications);
+
+  userRef.current = user;
+  notificationsRef.current = notifications;
 
 // Helper: Generate title from type
 const generateTitle = (notification) => {
@@ -60,9 +67,9 @@ const stripHtml = (html) => {
 };
 
 // ✅ Fetch notifications - Update transformation
-const fetchNotifications = async () => {
-  if (!user || user.isPlatformAdmin) {
-    console.log('⏸️ Skipping notification fetch - user not logged in or platform admin');
+const fetchNotifications = useCallback(async () => {
+  const currentUser = userRef.current;
+  if (!currentUser || currentUser.isPlatformAdmin) {
     return;
   }
 
@@ -91,6 +98,7 @@ const fetchNotifications = async () => {
       
       setNotifications(transformed);
       setUnreadCount(response.unreadCount);
+      retryCountRef.current = 0;
       setRetryCount(0);
     }
   } catch (error) {
@@ -99,21 +107,25 @@ const fetchNotifications = async () => {
     const isAuthError = error?.message?.includes('auth token') || 
                         error?.message?.includes('Access denied');
     
-    if (user && retryCount < MAX_RETRIES && !isAuthError) {
-      setRetryCount(prev => prev + 1);
-      const retryDelay = Math.min(2000 * Math.pow(2, retryCount), 10000);
+    if (currentUser && retryCountRef.current < MAX_RETRIES && !isAuthError) {
+      const nextRetry = retryCountRef.current + 1;
+      retryCountRef.current = nextRetry;
+      setRetryCount(nextRetry);
+      const retryDelay = Math.min(2000 * Math.pow(2, retryCountRef.current - 1), 10000);
       
       setTimeout(() => {
-        fetchNotifications();
+        fetchNotificationsRef.current?.();
       }, retryDelay);
     }
   } finally {
     setNotifLoading(false);
   }
-};
+}, []);
+
+fetchNotificationsRef.current = fetchNotifications;
 
   // Mark single notification as read
-  const markAsRead = async (notificationId) => {
+  const markAsRead = useCallback(async (notificationId) => {
     try {
       await notificationsApi.markAsRead(notificationId);
       
@@ -125,10 +137,10 @@ const fetchNotifications = async () => {
       console.error('Failed to mark as read:', error);
       toast.error('Failed to mark notification as read');
     }
-  };
+  }, []);
 
   // Mark all as read
-  const markAllAsRead = async () => {
+  const markAllAsRead = useCallback(async () => {
     try {
       await notificationsApi.markAllAsRead();
       
@@ -140,14 +152,14 @@ const fetchNotifications = async () => {
       console.error('Failed to mark all as read:', error);
       toast.error('Failed to mark all notifications as read');
     }
-  };
+  }, []);
 
   // Delete notification
-  const deleteNotification = async (notificationId) => {
+  const deleteNotification = useCallback(async (notificationId) => {
     try {
       await notificationsApi.deleteNotification(notificationId);
       
-      const wasUnread = notifications.find(n => n.id === notificationId)?.isRead === false;
+      const wasUnread = notificationsRef.current.find(n => n.id === notificationId)?.isRead === false;
       
       setNotifications(prev => prev.filter(n => n.id !== notificationId));
       if (wasUnread) {
@@ -159,25 +171,22 @@ const fetchNotifications = async () => {
       console.error('Failed to delete notification:', error);
       toast.error('Failed to delete notification');
     }
-  };
+  }, []);
 
   // Bulk mark as read
-  const bulkMarkAsRead = async (notificationIds) => {
+  const bulkMarkAsRead = useCallback(async (notificationIds) => {
     try {
       await Promise.all(notificationIds.map(id => notificationsApi.markAsRead(id)));
       
-      let markedCount = 0;
+      const markedCount = notificationsRef.current.filter(
+        n => notificationIds.includes(n.id) && !n.isRead
+      ).length;
       
-      setNotifications(prev => {
-        const updated = prev.map(n => {
-          if (notificationIds.includes(n.id) && !n.isRead) {
-            markedCount++;
-            return { ...n, isRead: true };
-          }
-          return n;
-        });
-        return updated;
-      });
+      setNotifications(prev =>
+        prev.map(n =>
+          notificationIds.includes(n.id) ? { ...n, isRead: true } : n
+        )
+      );
       
       setUnreadCount(prev => Math.max(0, prev - markedCount));
       
@@ -186,21 +195,18 @@ const fetchNotifications = async () => {
       console.error('Failed to bulk mark as read:', error);
       toast.error('Failed to mark notifications as read');
     }
-  };
+  }, []);
 
   // Bulk delete
-  const bulkDeleteNotifications = async (notificationIds) => {
+  const bulkDeleteNotifications = useCallback(async (notificationIds) => {
     try {
       await Promise.all(notificationIds.map(id => notificationsApi.deleteNotification(id)));
       
-      let deletedUnreadCount = 0;
+      const deletedUnreadCount = notificationsRef.current.filter(
+        n => notificationIds.includes(n.id) && !n.isRead
+      ).length;
       
-      setNotifications(prev => {
-        const toDelete = prev.filter(n => notificationIds.includes(n.id));
-        deletedUnreadCount = toDelete.filter(n => !n.isRead).length;
-        return prev.filter(n => !notificationIds.includes(n.id));
-      });
-      
+      setNotifications(prev => prev.filter(n => !notificationIds.includes(n.id)));
       setUnreadCount(prev => Math.max(0, prev - deletedUnreadCount));
       
       toast.success(`${notificationIds.length} notifications deleted`);
@@ -208,25 +214,32 @@ const fetchNotifications = async () => {
       console.error('Failed to bulk delete:', error);
       toast.error('Failed to delete notifications');
     }
-  };
+  }, []);
 
-  // Settings (localStorage - backend doesn't support this yet)
-  const [settings, setSettings] = useState({
-    sound: true,
-    desktop: true,
-    email: true,
+  // Settings persisted to localStorage (backend doesn't support this yet)
+  const [settings, setSettings] = useState(() => {
+    try {
+      const saved = localStorage.getItem('notificationSettings');
+      return saved ? { sound: true, desktop: true, email: true, ...JSON.parse(saved) } : { sound: true, desktop: true, email: true };
+    } catch {
+      return { sound: true, desktop: true, email: true };
+    }
   });
 
-  const updateSettings = async (newSettings) => {
+  const updateSettings = useCallback(async (newSettings) => {
     setSettings(newSettings);
-  };
+    try {
+      localStorage.setItem('notificationSettings', JSON.stringify(newSettings));
+    } catch {
+      // storage unavailable — settings remain in-memory only
+    }
+  }, []);
 
-  const getSettings = () => settings;
+  const getSettings = useCallback(() => settings, [settings]);
 
   // ✅ Effect 1: Fetch on mount when user is available
   useEffect(() => {
     if (!authLoading && user && !hasFetchedOnMount) {
-      console.log('✅ Initial notification fetch');
       fetchNotifications();
       setHasFetchedOnMount(true);
     }
@@ -236,8 +249,10 @@ const fetchNotifications = async () => {
       setHasFetchedOnMount(false);
       setNotifications([]);
       setUnreadCount(0);
+      retryCountRef.current = 0;
+      setRetryCount(0);
     }
-  }, [authLoading, user, hasFetchedOnMount]);
+  }, [authLoading, user, hasFetchedOnMount, fetchNotifications]);
 
   // ✅ Effect 2: Poll every 30 seconds ONLY when logged in and tab is visible
   useEffect(() => {
@@ -246,18 +261,14 @@ const fetchNotifications = async () => {
       return;
     }
 
-    console.log('🔄 Starting notification polling (30s interval)');
-    
     const interval = setInterval(() => {
-      console.log('⏰ Polling notifications...');
       fetchNotifications();
     }, 30000); // 30 seconds
 
     return () => {
-      console.log('⏹️ Stopping notification polling');
       clearInterval(interval);
     };
-  }, [authLoading, user, isTabVisible]);
+  }, [authLoading, user, isTabVisible, fetchNotifications]);
 
   // ✅ Effect 3: Track tab visibility
   useEffect(() => {
@@ -267,14 +278,13 @@ const fetchNotifications = async () => {
       
       // ✅ Fetch immediately when tab becomes visible again
       if (visible && user && !authLoading) {
-        console.log('👀 Tab became visible - fetching notifications');
         fetchNotifications();
       }
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [user, authLoading]);
+  }, [user, authLoading, fetchNotifications]);
 
   useEffect(() => {
     const handler = () => {
@@ -285,24 +295,36 @@ const fetchNotifications = async () => {
 
     window.addEventListener('cadence:refresh-notifications', handler);
     return () => window.removeEventListener('cadence:refresh-notifications', handler);
-  }, [user, authLoading]);
+  }, [user, authLoading, fetchNotifications]);
+
+  const value = useMemo(() => ({
+    notifications,
+    unreadCount,
+    loading: notifLoading,
+    fetchNotifications,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    bulkMarkAsRead,
+    bulkDeleteNotifications,
+    updateSettings,
+    getSettings,
+  }), [
+    notifications,
+    unreadCount,
+    notifLoading,
+    fetchNotifications,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    bulkMarkAsRead,
+    bulkDeleteNotifications,
+    updateSettings,
+    getSettings,
+  ]);
 
   return (
-    <NotificationContext.Provider
-      value={{
-        notifications,
-        unreadCount,
-        loading: notifLoading,
-        fetchNotifications,
-        markAsRead,
-        markAllAsRead,
-        deleteNotification,
-        bulkMarkAsRead,
-        bulkDeleteNotifications,
-        updateSettings,
-        getSettings,
-      }}
-    >
+    <NotificationContext.Provider value={value}>
       {children}
     </NotificationContext.Provider>
   );

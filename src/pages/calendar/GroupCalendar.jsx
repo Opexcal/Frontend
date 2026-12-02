@@ -212,21 +212,21 @@ const filteredEvents = events.filter(event => {
         </div>
 
         <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+            <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+            <div className="h-12 w-12 shrink-0 rounded-full bg-primary/10 flex items-center justify-center">
               <Users className="h-6 w-6 text-primary" />
             </div>
             <div>
-             <h1 className="text-3xl font-display font-semibold text-foreground flex items-center gap-2">
+             <h1 className="flex flex-wrap items-center gap-2 text-2xl font-display font-semibold text-foreground sm:text-3xl">
   {groupInfo.name}
   <Badge variant="outline">{groupInfo.memberCount || 0} members</Badge>
 </h1>
 <p className="text-muted-foreground mt-1">{groupInfo.description}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
             <Select>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full sm:w-[180px]">
                 <SelectValue placeholder="Filter Members" />
               </SelectTrigger>
               <SelectContent>

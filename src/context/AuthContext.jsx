@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { authApi } from "@/api/authApi";
 import { LoadingScreen } from '@/components/LoadingScreen';
 
@@ -64,7 +64,7 @@ const loadCurrentUser = useCallback(async () => {
     loadCurrentUser();
   }, [loadCurrentUser]);
 
-  const login = async (credentials) => {
+  const login = useCallback(async (credentials) => {
     const res = await authApi.login(credentials);
 
     const userData = res.data?.user || res.user;
@@ -83,9 +83,9 @@ const loadCurrentUser = useCallback(async () => {
     setUser(normalizedUser);
 
     return normalizedUser;
-  };
+  }, []);
 
-  const register = async (data) => {
+  const register = useCallback(async (data) => {
     const res = await authApi.register(data);
 
     const userData = res.data?.user || res.user;
@@ -103,9 +103,9 @@ const loadCurrentUser = useCallback(async () => {
     setUser(normalizedUser);
 
     return normalizedUser;
-  };
+  }, []);
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authApi.logout();
     } catch (error) {
@@ -116,35 +116,34 @@ const loadCurrentUser = useCallback(async () => {
       localStorage.removeItem('authToken');
       setUser(null);
     }
-  };
+  }, []);
 
-  const hasPermission = (permission) => {
+  const hasPermission = useCallback((permission) => {
     if (!user?.role) return false;
+    if (user.role === "SuperAdmin") return true;
 
     const permissions = {
-      SuperAdmin: ["all"],
       Admin: ["manage_users", "manage_groups", "assign_tasks", "view_team", "create_events", "mass_ops"],
       Staff: ["view_tasks", "update_own_tasks", "accept_decline_tasks", "create_personal_tasks", "create_personal_events"],
       Unassigned: ["view_only"],
     };
 
-    if (user.role === "SuperAdmin") return true;
     return permissions[user.role]?.includes(permission) ?? false;
-  };
+  }, [user]);
+
+  const value = useMemo(() => ({
+    user,
+    setUser,
+    loading,
+    login,
+    register,
+    logout,
+    refreshUser: loadCurrentUser,
+    hasPermission,
+  }), [user, loading, login, register, logout, loadCurrentUser, hasPermission]);
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        setUser,
-        loading,
-        login,
-        register,
-        logout,
-        refreshUser: loadCurrentUser,
-        hasPermission,
-      }}
-    >
+    <AuthContext.Provider value={value}>
       {loading ? <LoadingScreen /> : children}
     </AuthContext.Provider>
   );

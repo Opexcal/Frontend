@@ -71,10 +71,10 @@ const ActivityFeed = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Activity className="h-7 w-7" />
+      <div className="flex min-w-0 flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0">
+          <h1 className="flex items-center gap-2 text-2xl font-bold sm:text-3xl">
+            <Activity className="h-6 w-6 shrink-0 sm:h-7 sm:w-7" />
             Activity Feed
           </h1>
           <p className="text-muted-foreground mt-1">
@@ -83,7 +83,7 @@ const ActivityFeed = () => {
               : "Your notifications and recent activity"}
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={fetchFeed} disabled={loading}>
+        <Button variant="outline" size="sm" className="self-end sm:self-auto" onClick={fetchFeed} disabled={loading}>
           <RefreshCw className={`h-4 w-4 mr-1 ${loading ? "animate-spin" : ""}`} />
           Refresh
         </Button>

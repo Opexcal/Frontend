@@ -159,20 +159,20 @@ const steps = [
 
 const Landing = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-background font-roboto">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-background font-roboto">
       <PublicNavbar showLogin showSignUp />
 
       {/* Hero Section */}
       <section className="flex-1 flex flex-col items-center justify-center px-4 py-12 sm:py-16 lg:py-20 text-center font-roboto">
-        <div className="max-w-4xl mx-auto animate-slide-up">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-4 py-1.5 text-xs sm:text-sm text-muted-foreground mb-6 sm:mb-8">
+        <div className="mx-auto w-full max-w-4xl animate-slide-up">
+          <div className="mx-auto mb-6 inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-xs text-muted-foreground sm:mb-8 sm:px-4 sm:text-sm">
             <Zap className="h-3.5 w-3.5 text-primary" />
             Now with Sprints, Team Chat & Document Library
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-medium text-foreground leading-tight font-roboto tracking-wider">
+          <h1 className="text-[clamp(2rem,8vw,3.75rem)] font-display font-medium leading-[1.1] tracking-tight text-foreground font-roboto">
             Your organization's heartbeat,
-            <br />
-            <span className="text-foreground">on one calendar</span>
+            <br className="hidden sm:block" />
+            {" "}<span className="text-foreground">on one calendar</span>
           </h1>
           <p className="mt-6 sm:mt-8 text-base sm:text-lg md:text-xl text-foreground max-w-3xl mx-auto font-roboto">
             The complete workspace for modern teams — calendars, sprints, tasks, chat, documents, and analytics in one place.
@@ -196,7 +196,7 @@ const Landing = () => {
       </section>
 
       {/* How it works */}
-      <section className="py-12 sm:py-16 px-4 border-y border-border/50 bg-secondary/20">
+      <section className="border-y border-border/50 bg-secondary/20 px-4 py-12 sm:py-16">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-8 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl font-display font-semibold text-foreground">
@@ -223,7 +223,7 @@ const Landing = () => {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-16 sm:py-20 px-4 bg-secondary/30 font-roboto scroll-mt-16">
+      <section id="features" className="scroll-mt-16 bg-secondary/30 px-4 py-14 font-roboto sm:py-20">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12 sm:mb-16">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-foreground">
@@ -258,9 +258,9 @@ const Landing = () => {
 
       {/* Spotlight sections */}
       {spotlights.map((spot) => (
-        <section key={spot.title} className="py-16 sm:py-20 px-4">
+        <section key={spot.title} className="px-4 py-14 sm:py-20">
           <div className={`max-w-6xl mx-auto flex flex-col ${spot.reverse ? "lg:flex-row-reverse" : "lg:flex-row"} items-center gap-8 sm:gap-12`}>
-            <div className="flex-1 space-y-4 sm:space-y-5">
+            <div className="w-full min-w-0 flex-1 space-y-4 sm:space-y-5">
               <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
                 <spot.icon className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
               </div>
@@ -300,7 +300,7 @@ const Landing = () => {
       ))}
 
       {/* CTA Section */}
-      <section className="py-16 sm:py-20 px-4 bg-secondary/30">
+      <section className="bg-secondary/30 px-4 py-14 sm:py-20">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-foreground">
             Ready to get started?
@@ -322,7 +322,7 @@ const Landing = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-8 sm:py-12 px-4">
+      <footer className="border-t border-border px-4 py-8 sm:py-12">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-8 sm:mb-10">
             <div className="col-span-2 md:col-span-1">

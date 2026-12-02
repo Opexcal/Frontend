@@ -435,7 +435,7 @@ const getActionIcon = (action) => {
           View ({Object.keys(log.details).length})
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[500px] max-h-[400px] overflow-auto" align="end">
+      <PopoverContent className="w-[min(500px,calc(100vw-2rem))] max-h-[min(400px,70vh)] overflow-auto" align="end">
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b pb-2">
             <h4 className="font-semibold text-sm">Action Details</h4>

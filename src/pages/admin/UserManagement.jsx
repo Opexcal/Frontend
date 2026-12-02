@@ -34,7 +34,7 @@ const formatDate = (value) => {
 const StatCard = ({ icon, label, value, tint }) => {
   const Icon = icon;
   return (
-  <Card className="p-4 flex items-center gap-3">
+  <Card className="flex min-w-0 items-center gap-3 p-4">
     <div className={`flex h-10 w-10 items-center justify-center rounded-lg ${tint}`}>
       <Icon className="h-5 w-5" />
     </div>
@@ -162,46 +162,46 @@ const UserManagement = () => {
   };
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+    <div className="w-full min-w-0 max-w-full space-y-4 sm:space-y-6 animate-fade-in">
+      <div className="flex min-w-0 flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold">User Management</h1>
           <p className="text-sm text-muted-foreground">Manage users, roles, and permissions</p>
         </div>
         {hasPermission("manage_users") && (
-          <Button onClick={() => setShowAddUser(true)}>
+          <Button className="w-full sm:w-auto" onClick={() => setShowAddUser(true)}>
             <UserPlus className="h-4 w-4 mr-2" />
             Add User
           </Button>
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
         <StatCard icon={Users} label="Total users" value={stats.total} tint="bg-primary/10 text-primary" />
         <StatCard icon={UserCheck} label="Active" value={stats.active} tint="bg-emerald-500/10 text-emerald-600" />
         <StatCard icon={ShieldCheck} label="Admins" value={stats.admins} tint="bg-amber-500/10 text-amber-600" />
       </div>
 
-      <Card className="p-4 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Tabs value={view} onValueChange={setView}>
-            <TabsList>
-              <TabsTrigger value="active">Active Users</TabsTrigger>
-              <TabsTrigger value="archived">Archived Users</TabsTrigger>
+      <Card className="min-w-0 max-w-full space-y-4 p-3 sm:p-4">
+        <div className="flex min-w-0 flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
+          <Tabs value={view} onValueChange={setView} className="w-full md:w-auto">
+            <TabsList className="grid w-full grid-cols-2 md:w-auto">
+              <TabsTrigger value="active" className="min-w-0 px-2 text-xs sm:text-sm">Active Users</TabsTrigger>
+              <TabsTrigger value="archived" className="min-w-0 px-2 text-xs sm:text-sm">Archived Users</TabsTrigger>
             </TabsList>
           </Tabs>
-          <div className="flex items-center gap-2">
-            <div className="relative">
+          <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row md:w-auto">
+            <div className="relative min-w-0 flex-1 sm:w-56 sm:flex-none">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search name or email…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="pl-8 w-56"
+                className="w-full min-w-0 pl-8"
               />
             </div>
             <Select value={roleFilter} onValueChange={setRoleFilter}>
-              <SelectTrigger className="w-36">
+              <SelectTrigger className="w-full sm:w-36">
                 <SelectValue placeholder="All roles" />
               </SelectTrigger>
               <SelectContent>
@@ -215,20 +215,126 @@ const UserManagement = () => {
         </div>
 
         {loading ? (
-          <div className="space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="flex items-center gap-4">
-                <Skeleton className="h-9 w-9 rounded-full" />
-                <Skeleton className="h-4 w-40" />
-                <Skeleton className="h-4 w-56" />
-                <Skeleton className="h-5 w-20" />
-                <Skeleton className="h-4 flex-1" />
-              </div>
-            ))}
-          </div>
+          <>
+            <div className="space-y-3 md:hidden" aria-label="Loading users">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="space-y-3 rounded-lg border p-3">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                    <div className="flex-1 space-y-2">
+                      <Skeleton className="h-4 w-32 max-w-full" />
+                      <Skeleton className="h-3 w-48 max-w-full" />
+                    </div>
+                  </div>
+                  <div className="space-y-2 border-t pt-3">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden space-y-3 overflow-x-auto md:block">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="flex items-center gap-4">
+                  <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+                  <Skeleton className="h-4 w-40" />
+                  <Skeleton className="h-4 w-56" />
+                  <Skeleton className="h-5 w-20" />
+                  <Skeleton className="h-4 flex-1" />
+                </div>
+              ))}
+            </div>
+          </>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <>
+            <div className="space-y-3 md:hidden">
+              {filteredUsers.length === 0 ? (
+                <div className="rounded-lg border px-4 py-8 text-center">
+                  <Users className="mx-auto mb-2 h-8 w-8 text-muted-foreground/50" />
+                  <p className="text-sm text-muted-foreground">
+                    No {view === "active" ? "active" : "archived"} users match your filters
+                  </p>
+                </div>
+              ) : filteredUsers.map((u) => {
+                const isSelf = currentUser && currentUser.id === u.id;
+
+                return (
+                  <div key={u.id} className="min-w-0 rounded-lg border p-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <Avatar className="h-9 w-9 shrink-0">
+                        <AvatarFallback className="bg-primary/10 text-xs text-primary">
+                          {initials(u.name)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium">{u.name}</p>
+                        <p className="break-all text-xs text-muted-foreground">{u.email}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-col gap-2 border-t pt-3 text-sm">
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="shrink-0 text-xs text-muted-foreground">Role</span>
+                        <span className={`max-w-[70%] break-words rounded px-2 py-0.5 text-right text-xs font-medium ${roleColors[u.role] || "bg-slate-100 text-slate-700"}`}>
+                          {roleLabelMap[u.role] || u.role}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-muted-foreground">Status</span>
+                        {u.isActive ? (
+                          <Badge variant="outline" className="border-emerald-500/40 bg-emerald-500/10 text-emerald-600">Active</Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-muted-foreground">Archived</Badge>
+                        )}
+                      </div>
+                      <div className="flex items-start justify-between gap-3">
+                        <span className="shrink-0 pt-0.5 text-xs text-muted-foreground">Groups</span>
+                        {u.groups.length === 0 ? (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        ) : (
+                          <div className="flex min-w-0 flex-wrap justify-end gap-1">
+                            {u.groups.map((group) => (
+                              <Badge key={group} variant="secondary" className="max-w-full whitespace-normal break-words text-[10px] font-normal">
+                                {group}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-xs text-muted-foreground">Joined</span>
+                        <span className="text-xs text-right text-muted-foreground">{formatDate(u.createdAt)}</span>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex justify-end gap-1 border-t pt-2" aria-label={`Actions for ${u.name}`}>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingUser(u)} title="Edit user" aria-label={`Edit ${u.name}`}>
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" asChild title="View profile">
+                        <Link to={`/admin/users/${u.id}`} aria-label={`View ${u.name}`}>
+                          <Eye className="h-3.5 w-3.5" />
+                        </Link>
+                      </Button>
+                      {view === "active" ? (
+                        hasPermission("manage_users") && (
+                          <Button size="icon" variant="ghost" className="h-8 w-8 text-destructive hover:text-destructive" disabled={isSelf} onClick={() => setArchiveTarget(u)} title={isSelf ? "You cannot archive your own account" : "Archive user"} aria-label={`Archive ${u.name}`}>
+                            <Archive className="h-3.5 w-3.5" />
+                          </Button>
+                        )
+                      ) : (
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => restoreUser(u.id)} title="Restore user" aria-label={`Restore ${u.name}`}>
+                          <RotateCcw className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="hidden w-full min-w-0 overflow-x-auto md:block">
+            <table className="w-full min-w-[640px]">
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wide text-muted-foreground border-b">
                   <th className="pb-3 font-medium">User</th>
@@ -352,6 +458,7 @@ const UserManagement = () => {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
 

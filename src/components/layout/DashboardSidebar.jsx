@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo,memo } from "react";
+import React, { useCallback, useMemo, useEffect, memo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Sidebar,
@@ -62,10 +62,14 @@ const adminNavItems = [
 const DashboardSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed";
   const { user, hasPermission, logout } = useAuth();
   const { totalUnread } = useChat();
+
+  useEffect(() => {
+    if (isMobile) setOpenMobile(false);
+  }, [location.pathname, isMobile, setOpenMobile]);
 
 // ✅ ADD these inside the component
 const isActive = useCallback(
