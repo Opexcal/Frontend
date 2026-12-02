@@ -40,18 +40,24 @@ const SprintCard = ({ sprint, isAdmin, onStatusChange, onDelete }) => {
   return (
     <Link to={`/sprints/${sprint.id}`} className="block">
       <Card className="hover:border-primary/50 hover:shadow-sm transition-all h-full">
-        <CardContent className="p-5 space-y-3">
+        <CardContent className="p-4 sm:p-5 space-y-3">
           <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <h3 className="font-semibold truncate">{sprint.name}</h3>
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold text-sm sm:text-base truncate">{sprint.name}</h3>
               {sprint.goal && <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{sprint.goal}</p>}
             </div>
-            <Badge className={`${STATUS_BADGE[sprint.status] || ""} shrink-0`}>{STATUS_LABEL[sprint.status] || sprint.status}</Badge>
+            <Badge className={`${STATUS_BADGE[sprint.status] || ""} shrink-0 text-xs`}>
+              {STATUS_LABEL[sprint.status] || sprint.status}
+            </Badge>
           </div>
-          <div className="flex items-center gap-4 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1"><CalendarDays className="h-3.5 w-3.5" />{fmtDate(sprint.startDate)} – {fmtDate(sprint.endDate)}</span>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1">
+              <CalendarDays className="h-3.5 w-3.5" />{fmtDate(sprint.startDate)} – {fmtDate(sprint.endDate)}
+            </span>
             {sprint.status === "active" && <span>{daysLeft(sprint.endDate)}</span>}
-            <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" />{sprint.assigneeCount} assignees</span>
+            <span className="flex items-center gap-1">
+              <Users className="h-3.5 w-3.5" />{sprint.assigneeCount} assignees
+            </span>
           </div>
           <div>
             <div className="flex justify-between text-xs mb-1">
@@ -63,9 +69,11 @@ const SprintCard = ({ sprint, isAdmin, onStatusChange, onDelete }) => {
             </div>
           </div>
           {isAdmin && sprint.status !== "completed" && (
-            <div className="flex gap-2 pt-1" onClick={(e) => e.preventDefault()}>
+            <div className="flex flex-wrap gap-2 pt-1" onClick={(e) => e.preventDefault()}>
               {sprint.status === "planned" && (
-                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onStatusChange(sprint, "active")}>Activate</Button>
+                <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onStatusChange(sprint, "active")}>
+                  Activate
+                </Button>
               )}
               {sprint.status === "active" && (
                 <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onStatusChange(sprint, "completed")}>
@@ -167,18 +175,18 @@ const Sprints = () => {
   };
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Zap className="h-6 w-6 text-primary" /> Sprints
+          <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2">
+            <Zap className="h-5 w-5 sm:h-6 sm:w-6 text-primary" /> Sprints
           </h1>
           <p className="text-sm text-muted-foreground">
             Time-boxed cycles of work. Tasks can belong to a sprint or stay as normal tasks.
           </p>
         </div>
         {isAdmin && (
-          <Button onClick={() => setDialogOpen(true)}>
+          <Button onClick={() => setDialogOpen(true)} className="w-full sm:w-auto">
             <Plus className="h-4 w-4 mr-2" /> New Sprint
           </Button>
         )}

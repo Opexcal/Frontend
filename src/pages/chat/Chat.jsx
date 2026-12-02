@@ -341,15 +341,15 @@ const MessagePane = ({ conversation }) => {
     <div className="flex flex-col h-full min-h-0">
       <div className="flex items-center gap-3 border-b px-4 py-3">
         {conversation?.type === 'GENERAL' ? (
-          <Hash className="h-5 w-5 text-primary" />
+          <Hash className="h-5 w-5 text-primary flex-shrink-0" />
         ) : (
-          <Users className="h-5 w-5 text-muted-foreground" />
+          <Users className="h-5 w-5 text-muted-foreground flex-shrink-0" />
         )}
-        <div className="flex-1">
-          <h2 className="text-sm font-semibold">
+        <div className="flex-1 min-w-0">
+          <h2 className="text-sm font-semibold truncate">
             {conversation?.type === 'GENERAL' ? 'General' : conversation?.groupName}
           </h2>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground truncate">
             <button
               onClick={() => setShowMembers(!showMembers)}
               className="hover:text-foreground hover:underline"
@@ -360,7 +360,7 @@ const MessagePane = ({ conversation }) => {
           </p>
         </div>
         {pinnedMessages.length > 0 && (
-          <Button variant="ghost" size="sm" onClick={() => setShowPinned(!showPinned)}>
+          <Button variant="ghost" size="sm" onClick={() => setShowPinned(!showPinned)} className="flex-shrink-0">
             <Pin className="h-4 w-4 mr-1" />
             {pinnedMessages.length}
           </Button>
@@ -538,8 +538,8 @@ const Chat = () => {
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex gap-4 p-4">
-      <Card className="w-72 shrink-0 flex flex-col overflow-hidden">
+    <div className="h-[calc(100vh-4rem)] flex flex-col md:flex-row gap-4 p-4">
+      <Card className="w-full md:w-72 shrink-0 flex flex-col overflow-hidden md:max-h-full">
         <div className="px-4 py-3 border-b">
           <h1 className="text-base font-semibold">Chats</h1>
           {onlineUsers.length > 0 && (
@@ -549,7 +549,7 @@ const Chat = () => {
             </p>
           )}
         </div>
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1 max-h-[300px] md:max-h-full">
           <ConversationList
             conversations={conversations}
             activeId={conversationId || activeConversationId}
@@ -559,7 +559,7 @@ const Chat = () => {
         </ScrollArea>
       </Card>
 
-      <Card className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <Card className="flex-1 flex flex-col overflow-hidden min-w-0 h-full md:h-auto">
         {activeConversation ? (
           <MessagePane conversation={activeConversation} />
         ) : (

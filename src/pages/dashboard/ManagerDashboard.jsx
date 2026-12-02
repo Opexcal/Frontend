@@ -362,16 +362,16 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-semibold text-foreground">
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-foreground">
             Organization Overview
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">
             Comprehensive view of your organization's metrics and performance
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
          <DropdownMenu>
   <DropdownMenuTrigger asChild>
     <Button variant="outline" className="gap-2">
@@ -406,80 +406,80 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
 
       {/* KPI Cards */}
 {/* KPI Cards - Keep these 5 only */}
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
   <Card className="card-hover">
-    <CardContent className="p-6">
+    <CardContent className="p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">Total Users</p>
-          <p className="text-2xl font-semibold mt-1">{kpis.totalUsers}</p>
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm text-muted-foreground">Total Users</p>
+          <p className="text-xl sm:text-2xl font-semibold mt-1">{kpis.totalUsers}</p>
           <p className="text-xs text-success mt-1 flex items-center">
             <TrendingUp className="h-3 w-3 mr-1" />
             {kpis.totalUsersGrowth} growth
           </p>
         </div>
-        <div className="h-12 w-12 rounded-lg bg-blue-500/10 flex items-center justify-center">
-          <Users className="h-6 w-6 text-blue-600" />
+        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0">
+          <Users className="h-5 w-5 sm:h-6 sm:w-6 text-blue-600" />
         </div>
       </div>
     </CardContent>
   </Card>
 
   <Card className="card-hover">
-    <CardContent className="p-6">
+    <CardContent className="p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">Active Projects</p>
-          <p className="text-2xl font-semibold mt-1">{kpis.activeProjects}</p>
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm text-muted-foreground">Active Projects</p>
+          <p className="text-xl sm:text-2xl font-semibold mt-1">{kpis.activeProjects}</p>
           <p className="text-xs text-success mt-1">+3 this month</p>
         </div>
-        <div className="h-12 w-12 rounded-lg bg-purple-500/10 flex items-center justify-center">
-          <Building2 className="h-6 w-6 text-purple-600" />
+        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-purple-500/10 flex items-center justify-center flex-shrink-0">
+          <Building2 className="h-5 w-5 sm:h-6 sm:w-6 text-purple-600" />
         </div>
       </div>
     </CardContent>
   </Card>
 
   <Card className="card-hover">
-    <CardContent className="p-6">
+    <CardContent className="p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">Task Completion</p>
-          <p className="text-2xl font-semibold mt-1">{kpis.taskCompletionRate.percentage}%</p>
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm text-muted-foreground">Task Completion</p>
+          <p className="text-xl sm:text-2xl font-semibold mt-1">{kpis.taskCompletionRate.percentage}%</p>
           <p className="text-xs text-success mt-1">{kpis.taskCompletionRate.trend}</p>
         </div>
-        <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center">
-          <CheckSquare className="h-6 w-6 text-green-600" />
+        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-green-500/10 flex items-center justify-center flex-shrink-0">
+          <CheckSquare className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
         </div>
       </div>
     </CardContent>
   </Card>
 
   <Card className="card-hover">
-    <CardContent className="p-6">
+    <CardContent className="p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">Event Attendance</p>
-          <p className="text-2xl font-semibold mt-1">{kpis.eventAttendanceRate.percentage}%</p>
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm text-muted-foreground">Event Attendance</p>
+          <p className="text-xl sm:text-2xl font-semibold mt-1">{kpis.eventAttendanceRate.percentage}%</p>
           <p className="text-xs text-success mt-1">{kpis.eventAttendanceRate.trend}</p>
         </div>
-        <div className="h-12 w-12 rounded-lg bg-orange-500/10 flex items-center justify-center">
-          <Calendar className="h-6 w-6 text-orange-600" />
+        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-orange-500/10 flex items-center justify-center flex-shrink-0">
+          <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-orange-600" />
         </div>
       </div>
     </CardContent>
   </Card>
 
   <Card className="card-hover">
-    <CardContent className="p-6">
+    <CardContent className="p-4 sm:p-6">
       <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">System Health</p>
-          <p className="text-2xl font-semibold mt-1 capitalize">{kpis.systemHealth.status}</p>
+        <div className="min-w-0">
+          <p className="text-xs sm:text-sm text-muted-foreground">System Health</p>
+          <p className="text-xl sm:text-2xl font-semibold mt-1 capitalize">{kpis.systemHealth.status}</p>
           <p className="text-xs text-success mt-1">API Status</p>
         </div>
-        <div className="h-12 w-12 rounded-lg bg-green-500/10 flex items-center justify-center">
-          <Activity className="h-6 w-6 text-green-600" />
+        <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-green-500/10 flex items-center justify-center flex-shrink-0">
+          <Activity className="h-5 w-5 sm:h-6 sm:w-6 text-green-600" />
         </div>
       </div>
     </CardContent>
@@ -591,9 +591,9 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
 )}
 
 {/* Three Column Layout continues below... */}
-<div className="grid grid-cols-1 lg:grid-cols-[40%_35%_25%] gap-6">
+<div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(260px,0.85fr)]">
         {/* Left Column */}
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           {/* Organization Metrics Chart */}
           <Card>
             <CardHeader>
@@ -750,9 +750,9 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
             <CardHeader>
               <CardTitle className="text-lg font-semibold">Pending Actions</CardTitle>
             </CardHeader>
-            <CardContent>
-  <div className="space-y-3">
-    <p className="text-sm text-muted-foreground text-center py-4">
+            <CardContent className="pb-4">
+  <div>
+    <p className="text-sm text-muted-foreground text-center py-1">
       No pending actions
     </p>
   </div>
@@ -761,7 +761,7 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
         </div>
 
         {/* Middle Column */}
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           {/* Team Overview */}
           <Card>
             <CardHeader>
@@ -809,9 +809,9 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
               <CardTitle className="text-lg font-semibold">Recent Activity</CardTitle>
             </CardHeader>
             <CardContent>
-  <div className="space-y-3">
+  <div className={recentActivity.length === 0 ? "" : "space-y-3"}>
     {recentActivity.length === 0 ? (
-      <p className="text-sm text-muted-foreground text-center py-4">No recent activity</p>
+      <p className="text-sm text-muted-foreground text-center py-1">No recent activity</p>
     ) : (
       recentActivity.map((notification) => (
         <div
@@ -831,7 +831,7 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
         </div>
 
         {/* Right Column */}
-        <div className="space-y-6 overflow-y-auto lg:max-h-[calc(100vh-8rem)]">
+        <div className="min-w-0 space-y-6">
           {/* Quick Actions */}
           <Card>
             <CardHeader>
@@ -898,8 +898,8 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
               <CardTitle className="text-lg font-semibold">System Alerts</CardTitle>
             </CardHeader>
            <CardContent>
-  <div className="space-y-3">
-    <p className="text-sm text-muted-foreground text-center py-4">
+  <div>
+    <p className="text-sm text-muted-foreground text-center py-1">
       No system alerts
     </p>
   </div>

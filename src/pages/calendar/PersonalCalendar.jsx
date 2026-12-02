@@ -256,7 +256,7 @@ const stats = {
 
       <div className="grid grid-cols-1 lg:grid-cols-[70%_30%] gap-6">
         {/* Main Calendar */}
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="text-lg font-semibold">
@@ -281,14 +281,14 @@ const stats = {
                 {/* Day headers */}
                 <div className="grid grid-cols-7 gap-1 mb-2">
                   {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map(day => (
-                    <div key={day} className="text-center text-sm font-medium text-muted-foreground p-2">
+                    <div key={day} className="text-center text-xs sm:text-sm font-medium text-muted-foreground p-1 sm:p-2">
                       {day}
                     </div>
                   ))}
                 </div>
 
                 {/* Calendar grid */}
-                <div className="grid grid-cols-7 gap-1">
+                <div className="grid grid-cols-7 gap-1 overflow-x-auto">
                   {daysInMonth.map(day => {
                     const dayEvents = eventsForDate(day);
                     const isCurrentMonth = isSameMonth(day, currentDate);
@@ -299,16 +299,16 @@ const stats = {
                         key={day.toISOString()}
                         onClick={() => handleDayClick(day)}
                         className={`
-                          min-h-[80px] p-2 border rounded-lg cursor-pointer transition-colors
+                          min-h-[60px] sm:min-h-[80px] p-1 sm:p-2 border rounded-lg cursor-pointer transition-colors
                           ${isCurrentMonth ? "bg-background" : "bg-muted/30 opacity-50"}
                           ${isTodayDate ? "border-primary border-2" : "border-border"}
                           hover:bg-accent/50
                         `}
                       >
-                        <div className={`text-sm font-medium mb-1 ${isTodayDate ? "text-primary" : ""}`}>
+                        <div className={`text-xs sm:text-sm font-medium mb-1 ${isTodayDate ? "text-primary" : ""}`}>
                           {format(day, "d")}
                         </div>
-                        <div className="space-y-1">
+                        <div className="space-y-1 hidden sm:block">
                           {dayEvents.slice(0, 2).map(event => (
                             <div
                               key={event.id}
@@ -323,6 +323,14 @@ const stats = {
                             </div>
                           )}
                         </div>
+                        {/* Mobile: Show event count only */}
+                        <div className="sm:hidden">
+                          {dayEvents.length > 0 && (
+                            <div className="text-xs text-muted-foreground">
+                              {dayEvents.length} event{dayEvents.length > 1 ? 's' : ''}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -332,7 +340,7 @@ const stats = {
 
             {view === "week" && (
               <div className="space-y-2">
-                <div className="grid grid-cols-7 gap-2">
+                <div className="grid grid-cols-7 gap-1 sm:gap-2 overflow-x-auto">
                   {Array.from({ length: 7 }).map((_, i) => {
                     const weekStart = startOfWeek(currentDate);
                     const day = addDays(weekStart, i);
@@ -341,18 +349,18 @@ const stats = {
                     return (
                       <div
                         key={i}
-                        className="border rounded-lg p-2 min-h-[400px]"
+                        className="border rounded-lg p-1 sm:p-2 min-h-[300px] sm:min-h-[400px] min-w-[120px] sm:min-w-0"
                       >
-                        <div className={`text-sm font-medium mb-2 ${isToday(day) ? "text-primary" : ""}`}>
+                        <div className={`text-xs sm:text-sm font-medium mb-2 ${isToday(day) ? "text-primary" : ""}`}>
                           {format(day, "EEE d")}
                         </div>
                         <div className="space-y-1">
                           {dayEvents.map(event => (
                             <div
                               key={event.id}
-                              className={`text-xs p-2 rounded ${getEventColor(event.color)} text-white`}
+                              className={`text-xs p-1 sm:p-2 rounded ${getEventColor(event.color)} text-white`}
                             >
-                              <div className="font-medium">{event.title}</div>
+                              <div className="font-medium text-xs">{event.title}</div>
                               <div className="text-xs opacity-90">
                                 {format(parseISO(event.start), "h:mm a")}
                               </div>
@@ -408,7 +416,7 @@ const stats = {
         </Card>
 
         {/* Sidebar */}
-        <div className="space-y-6">
+        <div className="space-y-6 min-w-0">
           {/* Mini Calendar */}
           <Card>
             <CardHeader>

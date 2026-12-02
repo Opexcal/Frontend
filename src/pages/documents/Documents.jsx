@@ -68,21 +68,23 @@ const DocRow = ({ doc, canDelete, onDelete }) => {
           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{doc.description}</p>
         )}
       </div>
-      <Button variant="ghost" size="icon" asChild title="Open">
-        <Link to={`/documents/${doc.id}`}>
-          <ExternalLink className="h-4 w-4" />
-        </Link>
-      </Button>
-      <Button variant="ghost" size="icon" asChild title="Download">
-        <a href={documentsApi.fileUrl(doc.id)} download={doc.fileName}>
-          <Download className="h-4 w-4" />
-        </a>
-      </Button>
-      {canDelete && (
-        <Button variant="ghost" size="icon" onClick={() => onDelete(doc)} title="Delete">
-          <Trash2 className="h-4 w-4 text-destructive" />
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <Button variant="ghost" size="icon" asChild title="Open" className="h-8 w-8">
+          <Link to={`/documents/${doc.id}`}>
+            <ExternalLink className="h-4 w-4" />
+          </Link>
         </Button>
-      )}
+        <Button variant="ghost" size="icon" asChild title="Download" className="h-8 w-8">
+          <a href={documentsApi.fileUrl(doc.id)} download={doc.fileName}>
+            <Download className="h-4 w-4" />
+          </a>
+        </Button>
+        {canDelete && (
+          <Button variant="ghost" size="icon" onClick={() => onDelete(doc)} title="Delete" className="h-8 w-8">
+            <Trash2 className="h-4 w-4 text-destructive" />
+          </Button>
+        )}
+      </div>
     </div>
   );
 };
@@ -205,7 +207,7 @@ const Documents = () => {
     const visible = filtered(docs);
     return (
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {icon}
           <h2 className="text-base font-semibold">{titleNode}</h2>
           <Badge variant="secondary">{visible.length}</Badge>
@@ -224,25 +226,25 @@ const Documents = () => {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between gap-4">
+    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Documents</h1>
+          <h1 className="text-xl sm:text-2xl font-bold">Documents</h1>
           <p className="text-sm text-muted-foreground">
             PRDs, specs and team files — organization-wide or limited to a group.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative flex-1 sm:flex-none">
             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search documents…"
-              className="pl-8 w-56"
+              className="pl-8 w-full sm:w-56"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <Button onClick={() => { resetUpload(); setUploadOpen(true); }}>
+          <Button onClick={() => { resetUpload(); setUploadOpen(true); }} className="flex-shrink-0">
             <Upload className="h-4 w-4 mr-2" /> Upload
           </Button>
         </div>

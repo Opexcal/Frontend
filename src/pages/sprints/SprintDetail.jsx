@@ -109,28 +109,36 @@ const SprintDetail = () => {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-6">
       <div>
         <Link to="/sprints" className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 w-fit">
           <ArrowLeft className="h-3.5 w-3.5" /> All Sprints
         </Link>
-        <div className="flex items-start justify-between gap-4 mt-2">
-          <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
-              <Zap className="h-6 w-6 text-primary" /> {sprint.name}
-              <Badge className={STATUS_BADGE[sprint.status]}>{STATUS_LABEL[sprint.status]}</Badge>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-2">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-xl sm:text-2xl font-bold flex items-center gap-2 flex-wrap">
+              <Zap className="h-5 w-5 sm:h-6 sm:w-6 text-primary" /> {sprint.name}
+              <Badge className={`${STATUS_BADGE[sprint.status]} text-xs`}>
+                {STATUS_LABEL[sprint.status]}
+              </Badge>
             </h1>
             {sprint.goal && <p className="text-sm text-muted-foreground mt-1">{sprint.goal}</p>}
-            <div className="flex items-center gap-4 text-sm text-muted-foreground mt-2">
-              <span className="flex items-center gap-1"><CalendarDays className="h-4 w-4" />{fmtDate(sprint.startDate)} – {fmtDate(sprint.endDate)}</span>
-              <span className="flex items-center gap-1"><Users className="h-4 w-4" />{new Set(tasks.flatMap((t) => t.assignees.map((a) => a.id))).size} assignees</span>
-              <span>{sprint.creator?.name}</span>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm text-muted-foreground mt-2">
+              <span className="flex items-center gap-1">
+                <CalendarDays className="h-4 w-4" />{fmtDate(sprint.startDate)} – {fmtDate(sprint.endDate)}
+              </span>
+              <span className="flex items-center gap-1">
+                <Users className="h-4 w-4" />{new Set(tasks.flatMap((t) => t.assignees.map((a) => a.id))).size} assignees
+              </span>
+              <span className="truncate">{sprint.creator?.name}</span>
             </div>
           </div>
           {isAdmin && (
             <div className="flex gap-2 shrink-0">
               {sprint.status === "planned" && (
-                <Button size="sm" onClick={() => handleStatusChange("active")}>Activate</Button>
+                <Button size="sm" onClick={() => handleStatusChange("active")}>
+                  Activate
+                </Button>
               )}
               {sprint.status === "active" && (
                 <Button size="sm" variant="outline" onClick={() => handleStatusChange("completed")}>
@@ -171,7 +179,7 @@ const SprintDetail = () => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {BOARD_COLUMNS.map((col) => (
-            <div key={col.key} className="space-y-3">
+            <div key={col.key} className="space-y-3 min-w-0">
               <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">
                 {col.label} ({columns[col.key]?.length || 0})
               </h3>
@@ -180,12 +188,12 @@ const SprintDetail = () => {
                   <Card className="hover:border-primary/50 transition-colors">
                     <CardContent className="p-3 space-y-2">
                       <div className="flex items-center gap-2">
-                        <span className={`h-2 w-2 rounded-full ${PRIORITY_DOT[task.priority] || "bg-gray-400"}`} />
+                        <span className={`h-2 w-2 rounded-full ${PRIORITY_DOT[task.priority] || "bg-gray-400"} flex-shrink-0`} />
                         <p className="text-sm font-medium line-clamp-2 flex-1">{task.title}</p>
                       </div>
                       <div className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span className="truncate">{task.assignees.map((a) => a.name.split(" ")[0]).join(", ")}</span>
-                        <span>{task.dueDate ? fmtDate(task.dueDate) : ""}</span>
+                        <span className="truncate flex-1">{task.assignees.map((a) => a.name.split(" ")[0]).join(", ")}</span>
+                        <span className="flex-shrink-0 ml-2">{task.dueDate ? fmtDate(task.dueDate) : ""}</span>
                       </div>
                       {task.status !== "Completed" && task.status !== "Rejected" && (
                         <Button

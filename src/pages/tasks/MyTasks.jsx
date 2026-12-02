@@ -114,12 +114,12 @@ const filteredTasks = useMemo(() => {
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-semibold text-foreground">My Tasks</h1>
-          <p className="text-muted-foreground mt-1">Manage your personal tasks</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-semibold text-foreground">My Tasks</h1>
+          <p className="text-sm sm:text-base text-muted-foreground mt-1">Manage your personal tasks</p>
         </div>
-        <Button asChild>
+        <Button asChild className="w-full sm:w-auto">
           <Link to="/tasks?create=task">
             <Plus className="h-4 w-4 mr-2" />
             Create Task
@@ -128,53 +128,53 @@ const filteredTasks = useMemo(() => {
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Total Tasks</p>
-                <p className="text-2xl font-semibold mt-1">{stats.total}</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm text-muted-foreground">Total Tasks</p>
+                <p className="text-xl sm:text-2xl font-semibold mt-1">{stats.total}</p>
               </div>
-              <CheckSquare className="h-8 w-8 text-muted-foreground opacity-50" />
+              <CheckSquare className="h-6 w-6 sm:h-8 sm:w-8 text-muted-foreground opacity-50 flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">In Progress</p>
-                <p className="text-2xl font-semibold mt-1">{stats.inProgress}</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm text-muted-foreground">In Progress</p>
+                <p className="text-xl sm:text-2xl font-semibold mt-1">{stats.inProgress}</p>
               </div>
-              <Clock className="h-8 w-8 text-blue-500 opacity-50" />
+              <Clock className="h-6 w-6 sm:h-8 sm:w-8 text-blue-500 opacity-50 flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Completed</p>
-                <p className="text-2xl font-semibold mt-1">{stats.completed}</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm text-muted-foreground">Completed</p>
+                <p className="text-xl sm:text-2xl font-semibold mt-1">{stats.completed}</p>
               </div>
-              <CheckSquare className="h-8 w-8 text-green-500 opacity-50" />
+              <CheckSquare className="h-6 w-6 sm:h-8 sm:w-8 text-green-500 opacity-50 flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
 
         <Card className={stats.overdue > 0 ? "border-red-500" : ""}>
-          <CardContent className="p-6">
+          <CardContent className="p-4 sm:p-6">
             <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Overdue</p>
-                <p className={`text-2xl font-semibold mt-1 ${stats.overdue > 0 ? "text-red-600" : ""}`}>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm text-muted-foreground">Overdue</p>
+                <p className={`text-xl sm:text-2xl font-semibold mt-1 ${stats.overdue > 0 ? "text-red-600" : ""}`}>
                   {stats.overdue}
                 </p>
               </div>
-              <AlertCircle className="h-8 w-8 text-red-500 opacity-50" />
+              <AlertCircle className="h-6 w-6 sm:h-8 sm:w-8 text-red-500 opacity-50 flex-shrink-0" />
             </div>
           </CardContent>
         </Card>
@@ -195,7 +195,7 @@ const filteredTasks = useMemo(() => {
             </div>
 
             <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full md:w-[180px]">
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
@@ -207,7 +207,7 @@ const filteredTasks = useMemo(() => {
             </Select>
 
             <Select value={priorityFilter} onValueChange={setPriorityFilter}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full md:w-[180px]">
                 <SelectValue placeholder="Filter by priority" />
               </SelectTrigger>
               <SelectContent>
@@ -219,7 +219,7 @@ const filteredTasks = useMemo(() => {
             </Select>
 
             <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-[180px]">
+              <SelectTrigger className="w-full md:w-[180px]">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
               <SelectContent>
@@ -270,13 +270,13 @@ const filteredTasks = useMemo(() => {
 
             return (
               <Card key={task.id} className="card-hover">
-                <CardContent className="p-6">
-                  <div className="flex items-start gap-4">
+                <CardContent className="p-4 sm:p-6">
+                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-4 mb-2">
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <Link to={`/tasks/${task.id}`}>
-                            <h3 className="text-lg font-semibold hover:text-primary transition-colors">
+                            <h3 className="text-base sm:text-lg font-semibold hover:text-primary transition-colors truncate">
                               {task.title}
                             </h3>
                           </Link>
@@ -286,7 +286,7 @@ const filteredTasks = useMemo(() => {
                         </div>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                            <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0">
                               <MoreVertical className="h-4 w-4" />
                             </Button>
                           </DropdownMenuTrigger>
@@ -330,9 +330,16 @@ const filteredTasks = useMemo(() => {
                       )}
                     </div>
 
-                    <Button variant="ghost" size="sm" asChild>
+                    <Button variant="ghost" size="sm" asChild className="hidden sm:flex flex-shrink-0">
                       <Link to={`/tasks/${task.id}`}>
                         View <ArrowRight className="h-4 w-4 ml-1" />
+                      </Link>
+                    </Button>
+                  </div>
+                  <div className="sm:hidden mt-4">
+                    <Button variant="outline" size="sm" asChild className="w-full">
+                      <Link to={`/tasks/${task.id}`}>
+                        View Details
                       </Link>
                     </Button>
                   </div>
