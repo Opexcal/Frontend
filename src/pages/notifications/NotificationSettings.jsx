@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,36 +27,10 @@ import {
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-
-const STORAGE_KEY = "notificationPreferences";
-
-const deepMerge = (defaults, saved) => {
-  if (!saved || typeof saved !== "object") return defaults;
-  const result = { ...defaults };
-  for (const key of Object.keys(saved)) {
-    if (
-      saved[key] &&
-      typeof saved[key] === "object" &&
-      !Array.isArray(saved[key]) &&
-      defaults[key] &&
-      typeof defaults[key] === "object"
-    ) {
-      result[key] = deepMerge(defaults[key], saved[key]);
-    } else {
-      result[key] = saved[key];
-    }
-  }
-  return result;
-};
-
-const loadSavedSettings = (defaults) => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? deepMerge(defaults, JSON.parse(raw)) : defaults;
-  } catch {
-    return defaults;
-  }
-};
+import {
+  useNotifications,
+  DEFAULT_NOTIFICATION_PREFERENCES,
+} from "@/context/NotificationContext";
 
 /**
  * NotificationSettings - Configure notification preferences
@@ -64,75 +38,16 @@ const loadSavedSettings = (defaults) => {
  */
 const NotificationSettings = () => {
   const navigate = useNavigate();
+  const { preferences, updatePreferences } = useNotifications();
 
-  const defaultSettings = {
-    email: {
-      enabled: true,
-      frequency: "daily",
-      dailyTime: "09:00",
-      weeklyDay: "monday",
-      types: {
-        taskAssignments: true,
-        eventInvites: true,
-        deadlineReminders: true,
-        mentions: false,
-        taskCompletions: false,
-        systemUpdates: false,
-      },
-    },
-    inApp: {
-      taskAssignments: {
-        enabled: true,
-        showBadge: true,
-        playSound: false,
-      },
-      eventInvites: {
-        enabled: true,
-        showBadge: true,
-        playSound: true,
-      },
-      deadlineReminders: {
-        enabled: true,
-        showBadge: true,
-        playSound: true,
-        reminderTime: "1day",
-      },
-      mentions: {
-        enabled: true,
-        showBadge: true,
-        playSound: false,
-      },
-      taskCompletions: {
-        enabled: true,
-        onlyAssignedByMe: true,
-      },
-      systemUpdates: {
-        enabled: false,
-      },
-    },
-    reminders: {
-      defaultTime: "30min",
-      allowOverride: true,
-    },
-    doNotDisturb: {
-      enabled: true,
-      startTime: "22:00",
-      endTime: "08:00",
-      applyWeekdays: true,
-      applyWeekends: true,
-      mode: "high_priority",
-    },
-    advanced: {
-      showPreview: true,
-      autoMarkRead: false,
-      groupSimilar: true,
-      retention: "90days",
-    },
-  };
-
-  const [settings, setSettings] = useState(() => loadSavedSettings(defaultSettings));
+  const [settings, setSettings] = useState(preferences);
   const [hasChanges, setHasChanges] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
+
+  // Sync local editing state when backend preferences finish loading
+  useEffect(() => {
+    setSettings(preferences);
+  }, [preferences]);
 
   const handleSettingChange = (path, value) => {
     const newSettings = JSON.parse(JSON.stringify(settings));
@@ -147,22 +62,19 @@ const NotificationSettings = () => {
   };
 
   const handleSave = async () => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-      setHasChanges(false);
+    const saved = await updatePreferences(settings);
+    setHasChanges(!saved);
+    if (saved) {
       toast.success("Success", {
         description: "Notification settings saved successfully",
-      });
-    } catch (error) {
-      toast.error("Error", {
-        description: "Failed to save settings",
       });
     }
   };
 
-  const handleReset = () => {
-    setSettings(defaultSettings);
-    setHasChanges(true);
+  const handleReset = async () => {
+    setSettings(DEFAULT_NOTIFICATION_PREFERENCES);
+    await updatePreferences(DEFAULT_NOTIFICATION_PREFERENCES);
+    setHasChanges(false);
     setShowResetDialog(false);
   };
 

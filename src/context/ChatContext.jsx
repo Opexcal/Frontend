@@ -10,6 +10,7 @@ import React, {
 import { io } from 'socket.io-client';
 import { toast } from 'sonner';
 import { useAuth } from './AuthContext';
+import { useNotifications } from './NotificationContext';
 import * as chatApi from '../api/chatApi';
 
 const ChatContext = createContext(null);
@@ -24,6 +25,7 @@ const getSocketUrl = () => {
 
 export const ChatProvider = ({ children }) => {
   const { user } = useAuth();
+  const { canNotify, playNotificationSound, preferences } = useNotifications();
   const [conversations, setConversations] = useState([]);
   const [activeConversationId, setActiveConversationId] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -40,9 +42,26 @@ export const ChatProvider = ({ children }) => {
   const selectConversationRef = useRef(null);
   const loadPinnedRef = useRef(null);
   const userRef = useRef(user);
+  const preferencesRef = useRef(preferences);
 
   userRef.current = user;
+  preferencesRef.current = preferences;
   activeRef.current = activeConversationId;
+
+  // Fire a toast only if the user's notification preferences allow it,
+  // playing the category sound when enabled. Respects do-not-disturb.
+  const gatedToast = useCallback(
+    (type, level, title, { notifyOpts, ...options } = {}) => {
+      if (!canNotify(type, notifyOpts)) return;
+      playNotificationSound(type);
+      const showPreview = preferencesRef.current?.advanced?.showPreview !== false;
+      toast[level](title, {
+        ...options,
+        description: showPreview ? options.description : undefined,
+      });
+    },
+    [canNotify, playNotificationSound]
+  );
 
   // Replace an optimistic temp message with the server-confirmed one
   const appendServerMessage = useCallback((msg) => {
@@ -167,14 +186,14 @@ export const ChatProvider = ({ children }) => {
     });
 
     socket.on('task:assigned', ({ task, assignedBy }) => {
-      toast.info(`New task assigned`, {
+      gatedToast('taskAssignments', 'info', 'New task assigned', {
         description: `${assignedBy || 'Someone'} assigned you: "${task?.title || 'Untitled'}"`,
       });
       window.dispatchEvent(new Event('cadence:refresh-tasks'));
     });
 
     socket.on('task:response', ({ status, responderName }) => {
-      toast.success('Task update', {
+      gatedToast('taskCompletions', 'success', 'Task update', {
         description: `${responderName || 'Someone'} marked a task as ${status}`,
       });
       window.dispatchEvent(new Event('cadence:refresh-tasks'));
@@ -184,7 +203,7 @@ export const ChatProvider = ({ children }) => {
     socket.on('task:deleted', () => window.dispatchEvent(new Event('cadence:refresh-tasks')));
 
     socket.on('event:invite', ({ event, invitedBy }) => {
-      toast.info('Event invitation', {
+      gatedToast('eventInvites', 'info', 'Event invitation', {
         description: `${invitedBy || 'Someone'} invited you to "${event?.title || 'Untitled'}"`,
       });
       window.dispatchEvent(new Event('cadence:refresh-events'));
@@ -195,20 +214,22 @@ export const ChatProvider = ({ children }) => {
     socket.on('event:deleted', () => window.dispatchEvent(new Event('cadence:refresh-events')));
 
     socket.on('event:rsvp', ({ userName, status }) => {
-      toast.info('RSVP update', {
+      gatedToast('eventInvites', 'info', 'RSVP update', {
         description: `${userName || 'Someone'} ${status} an event invitation`,
       });
     });
 
     socket.on('reminder:fired', ({ kind, title, minutesBefore }) => {
-      toast.warning('Reminder', {
+      gatedToast('deadlineReminders', 'warning', 'Reminder', {
         description: `${kind === 'task' ? 'Task' : 'Event'} "${title}" starts/is due in ${minutesBefore} minutes`,
+        notifyOpts: { urgent: true },
       });
     });
 
     socket.on('event:starting', ({ title }) => {
-      toast.error('Starting now', {
+      gatedToast('deadlineReminders', 'error', 'Starting now', {
         description: `"${title}" is starting now!`,
+        notifyOpts: { urgent: true, priority: 'high' },
       });
     });
 
@@ -217,7 +238,7 @@ export const ChatProvider = ({ children }) => {
     socket.on('sprint:deleted', () => window.dispatchEvent(new Event('cadence:refresh-sprints')));
 
     socket.on('chat:mention', ({ conversationId, message }) => {
-      toast.info(`${message?.sender?.name || 'Someone'} mentioned you`, {
+      gatedToast('mentions', 'info', `${message?.sender?.name || 'Someone'} mentioned you`, {
         description: message?.content?.slice(0, 80),
         action: {
           label: 'View',
@@ -243,7 +264,7 @@ export const ChatProvider = ({ children }) => {
       socketRef.current = null;
       setSocketConnected(false);
     };
-  }, [userId, isPlatformAdmin, refreshConversations, appendServerMessage]);
+  }, [userId, isPlatformAdmin, refreshConversations, appendServerMessage, gatedToast]);
 
   // Select conversation + load messages
   const selectConversation = useCallback(

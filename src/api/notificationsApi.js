@@ -12,6 +12,20 @@ export const notificationsApi = {
   },
 
   /**
+   * Get notification preferences
+   * @returns {Promise} preferences object or null
+   */
+  getPreferences: () => apiClient.get('/notifications/preferences'),
+
+  /**
+   * Update notification preferences
+   * @param {object} preferences
+   * @returns {Promise}
+   */
+  updatePreferences: (preferences) =>
+    apiClient.put('/notifications/preferences', { preferences }),
+
+  /**
    * Mark notification as read
    * @param {string} id - Notification ID
    * @returns {Promise}

@@ -5,6 +5,105 @@ import { useAuth } from './AuthContext';
 
 const NotificationContext = createContext();
 
+// Default notification preferences — single source of truth shared with
+// the NotificationSettings page.
+export const DEFAULT_NOTIFICATION_PREFERENCES = {
+  email: {
+    enabled: true,
+    frequency: 'daily',
+    dailyTime: '09:00',
+    weeklyDay: 'monday',
+    types: {
+      taskAssignments: true,
+      eventInvites: true,
+      deadlineReminders: true,
+      mentions: false,
+      taskCompletions: false,
+      systemUpdates: false,
+    },
+  },
+  inApp: {
+    taskAssignments: { enabled: true, showBadge: true, playSound: false },
+    eventInvites: { enabled: true, showBadge: true, playSound: true },
+    deadlineReminders: { enabled: true, showBadge: true, playSound: true, reminderTime: '1day' },
+    mentions: { enabled: true, showBadge: true, playSound: false },
+    taskCompletions: { enabled: true, onlyAssignedByMe: true },
+    systemUpdates: { enabled: false },
+  },
+  reminders: { defaultTime: '30min', allowOverride: true },
+  doNotDisturb: {
+    enabled: true,
+    startTime: '22:00',
+    endTime: '08:00',
+    applyWeekdays: true,
+    applyWeekends: true,
+    mode: 'high_priority',
+  },
+  advanced: {
+    showPreview: true,
+    autoMarkRead: false,
+    groupSimilar: true,
+    retention: '90days',
+  },
+};
+
+const deepMerge = (defaults, saved) => {
+  if (!saved || typeof saved !== 'object') return defaults;
+  const result = { ...defaults };
+  for (const key of Object.keys(saved)) {
+    if (
+      saved[key] && typeof saved[key] === 'object' && !Array.isArray(saved[key]) &&
+      defaults[key] && typeof defaults[key] === 'object'
+    ) {
+      result[key] = deepMerge(defaults[key], saved[key]);
+    } else {
+      result[key] = saved[key];
+    }
+  }
+  return result;
+};
+
+// Maps notification/socket event types to preference categories
+const TYPE_TO_CATEGORY = {
+  TASK_ASSIGNED: 'taskAssignments',
+  TASK_RESPONSE: 'taskCompletions',
+  EVENT_INVITE: 'eventInvites',
+  EVENT_REMINDER: 'deadlineReminders',
+  TASK_REMINDER: 'deadlineReminders',
+  EVENT_STARTING: 'deadlineReminders',
+  MESSAGE: 'mentions',
+  ANNOUNCEMENT: 'systemUpdates',
+};
+
+const CATEGORY_KEYS = new Set(Object.values(TYPE_TO_CATEGORY));
+
+const categoryForType = (type) => TYPE_TO_CATEGORY[type] || 'systemUpdates';
+
+// Accepts either a notification type (e.g. 'TASK_ASSIGNED') or a category
+// key (e.g. 'taskAssignments') and returns the category key.
+const resolveCategory = (typeOrCategory) =>
+  CATEGORY_KEYS.has(typeOrCategory) ? typeOrCategory : categoryForType(typeOrCategory);
+
+const toMinutes = (hhmm) => {
+  const [h, m] = String(hhmm || '0:0').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+// Returns true when the do-not-disturb window is currently active
+const isDndWindowActive = (dnd, now = new Date()) => {
+  if (!dnd?.enabled) return false;
+  const day = now.getDay(); // 0=Sun, 6=Sat
+  const isWeekend = day === 0 || day === 6;
+  if (isWeekend ? !dnd.applyWeekends : !dnd.applyWeekdays) return false;
+
+  const start = toMinutes(dnd.startTime);
+  const end = toMinutes(dnd.endTime);
+  if (start === end) return false;
+  const current = now.getHours() * 60 + now.getMinutes();
+  // Overnight windows (e.g. 22:00 → 08:00) wrap past midnight
+  return start < end ? current >= start && current < end : current >= start || current < end;
+};
+
 export const NotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -221,26 +320,114 @@ fetchNotificationsRef.current = fetchNotifications;
     }
   }, []);
 
-  // Settings persisted to localStorage (backend doesn't support this yet)
-  const [settings, setSettings] = useState(() => {
+  // ---- Notification preferences (backend-persisted, localStorage cache) ----
+  const [preferences, setPreferences] = useState(() => {
     try {
-      const saved = localStorage.getItem('notificationSettings');
-      return saved ? { sound: true, desktop: true, email: true, ...JSON.parse(saved) } : { sound: true, desktop: true, email: true };
+      const saved = localStorage.getItem('notificationPreferences');
+      return deepMerge(
+        DEFAULT_NOTIFICATION_PREFERENCES,
+        saved ? JSON.parse(saved) : null
+      );
     } catch {
-      return { sound: true, desktop: true, email: true };
+      return DEFAULT_NOTIFICATION_PREFERENCES;
     }
   });
+  const preferencesRef = useRef(preferences);
+  preferencesRef.current = preferences;
 
-  const updateSettings = useCallback(async (newSettings) => {
-    setSettings(newSettings);
+  const updatePreferences = useCallback(async (newPreferences) => {
+    const merged = deepMerge(DEFAULT_NOTIFICATION_PREFERENCES, newPreferences);
+    setPreferences(merged);
     try {
-      localStorage.setItem('notificationSettings', JSON.stringify(newSettings));
+      localStorage.setItem('notificationPreferences', JSON.stringify(merged));
     } catch {
-      // storage unavailable — settings remain in-memory only
+      // storage unavailable — preferences remain in-memory only
+    }
+    try {
+      await notificationsApi.updatePreferences(merged);
+      return true;
+    } catch (error) {
+      console.error('Failed to save notification preferences:', error);
+      toast.error('Failed to save notification preferences');
+      return false;
     }
   }, []);
 
-  const getSettings = useCallback(() => settings, [settings]);
+  // Load preferences from backend once the user is authenticated
+  useEffect(() => {
+    const currentUser = userRef.current;
+    if (authLoading || !user || user.isPlatformAdmin) return;
+
+    let cancelled = false;
+    notificationsApi
+      .getPreferences()
+      .then((res) => {
+        if (cancelled) return;
+        const data = res?.data ?? res;
+        if (data && typeof data === 'object') {
+          const merged = deepMerge(DEFAULT_NOTIFICATION_PREFERENCES, data);
+          setPreferences(merged);
+          try {
+            localStorage.setItem('notificationPreferences', JSON.stringify(merged));
+          } catch {}
+        }
+      })
+      .catch(() => {
+        // Fall back to localStorage/defaults silently
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, user]);
+
+  // ---- Preference enforcement helpers ----
+
+  // Should an in-app toast/sound fire for this notification type?
+  // opts: { priority, urgent }
+  const canNotify = useCallback((typeOrCategory, opts = {}) => {
+    const prefs = preferencesRef.current;
+    const category = resolveCategory(typeOrCategory);
+
+    // Per-type in-app toggle
+    const catSettings = prefs?.inApp?.[category];
+    if (catSettings && catSettings.enabled === false) return false;
+
+    // Do-not-disturb window
+    if (isDndWindowActive(prefs?.doNotDisturb)) {
+      const mode = prefs?.doNotDisturb?.mode || 'none';
+      if (mode === 'none') return false;
+      if (mode === 'high_priority' && opts.priority !== 'high') return false;
+      if (mode === 'urgent_only' && !opts.urgent) return false;
+    }
+
+    return true;
+  }, []);
+
+  // Play a short notification chime if the category allows sound
+  const playNotificationSound = useCallback((typeOrCategory) => {
+    const prefs = preferencesRef.current;
+    const category = resolveCategory(typeOrCategory);
+    if (!prefs?.inApp?.[category]?.playSound) return;
+
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.25);
+      osc.onended = () => ctx.close();
+    } catch {
+      // Audio blocked by autoplay policy — ignore
+    }
+  }, []);
 
   // ✅ Effect 1: Fetch on mount when user is available
   useEffect(() => {
@@ -312,8 +499,10 @@ fetchNotificationsRef.current = fetchNotifications;
     deleteNotification,
     bulkMarkAsRead,
     bulkDeleteNotifications,
-    updateSettings,
-    getSettings,
+    preferences,
+    updatePreferences,
+    canNotify,
+    playNotificationSound,
   }), [
     notifications,
     unreadCount,
@@ -324,8 +513,10 @@ fetchNotificationsRef.current = fetchNotifications;
     deleteNotification,
     bulkMarkAsRead,
     bulkDeleteNotifications,
-    updateSettings,
-    getSettings,
+    preferences,
+    updatePreferences,
+    canNotify,
+    playNotificationSound,
   ]);
 
   return (
