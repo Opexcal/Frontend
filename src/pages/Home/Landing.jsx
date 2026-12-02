@@ -163,58 +163,58 @@ const Landing = () => {
       <PublicNavbar showLogin showSignUp />
 
       {/* Hero Section */}
-      <section className="flex-1 flex flex-col items-center justify-center px-4 py-20 text-center font-roboto">
+      <section className="flex-1 flex flex-col items-center justify-center px-4 py-12 sm:py-16 lg:py-20 text-center font-roboto">
         <div className="max-w-4xl mx-auto animate-slide-up">
-          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-4 py-1.5 text-sm text-muted-foreground mb-8">
+          <div className="inline-flex items-center gap-2 rounded-full border border-border bg-secondary/50 px-4 py-1.5 text-xs sm:text-sm text-muted-foreground mb-6 sm:mb-8">
             <Zap className="h-3.5 w-3.5 text-primary" />
             Now with Sprints, Team Chat & Document Library
           </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-medium text-foreground leading-tight font-roboto tracking-wider">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-display font-medium text-foreground leading-tight font-roboto tracking-wider">
             Your organization's heartbeat,
             <br />
             <span className="text-foreground">on one calendar</span>
           </h1>
-          <p className="mt-8 text-lg md:text-xl text-foreground max-w-3xl mx-auto font-roboto">
+          <p className="mt-6 sm:mt-8 text-base sm:text-lg md:text-xl text-foreground max-w-3xl mx-auto font-roboto">
             The complete workspace for modern teams — calendars, sprints, tasks, chat, documents, and analytics in one place.
           </p>
 
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" asChild className="h-12 px-8 text-base">
+          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <Button size="lg" asChild className="h-12 px-6 sm:px-8 text-base w-full sm:w-auto">
               <Link to="/signup">
                 Get Started <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild className="h-12 px-8 text-base">
+            <Button size="lg" variant="outline" asChild className="h-12 px-6 sm:px-8 text-base w-full sm:w-auto">
               <Link to="/login">Sign In</Link>
             </Button>
           </div>
 
-          <p className="mt-6 text-sm text-muted-foreground">
+          <p className="mt-4 sm:mt-6 text-sm text-muted-foreground">
             No credit card needed • Free to start
           </p>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="py-16 px-4 border-y border-border/50 bg-secondary/20">
+      <section className="py-12 sm:py-16 px-4 border-y border-border/50 bg-secondary/20">
         <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-2xl md:text-3xl font-display font-semibold text-foreground">
+          <div className="text-center mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl font-display font-semibold text-foreground">
               Up and running in minutes
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {steps.map((step, i) => (
               <div key={step.title} className="text-center space-y-3">
                 <div className="relative inline-flex">
-                  <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-                    <step.icon className="h-7 w-7 text-primary" />
+                  <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <step.icon className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
                   </div>
                   <span className="absolute -top-2 -right-2 h-6 w-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
                     {i + 1}
                   </span>
                 </div>
-                <h3 className="font-semibold">{step.title}</h3>
+                <h3 className="font-semibold text-base sm:text-lg">{step.title}</h3>
                 <p className="text-sm text-muted-foreground">{step.description}</p>
               </div>
             ))}
@@ -223,31 +223,31 @@ const Landing = () => {
       </section>
 
       {/* Features Section */}
-      <section id="features" className="py-20 px-4 bg-secondary/30 font-roboto scroll-mt-16">
+      <section id="features" className="py-16 sm:py-20 px-4 bg-secondary/30 font-roboto scroll-mt-16">
         <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-display font-semibold text-foreground">
+          <div className="text-center mb-12 sm:mb-16">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-foreground">
               Everything your team needs.
               <br />
               On one platform.
             </h2>
-            <p className="mt-4 text-muted-foreground max-w-2xl mx-auto">
+            <p className="mt-4 text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base">
               From standups to sprints, chat to documents — the complete workspace for modern teams.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
             {features.map((feature, index) => (
               <Card
                 key={feature.title}
                 className="card-hover border-border/50"
                 style={{ animationDelay: `${index * 0.05}s` }}
               >
-                <CardContent className="p-6">
-                  <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
-                    <feature.icon className="h-6 w-6 text-primary" />
+                <CardContent className="p-4 sm:p-6">
+                  <div className="h-10 w-10 sm:h-12 sm:w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-3 sm:mb-4">
+                    <feature.icon className="h-5 w-5 sm:h-6 sm:w-6 text-primary" />
                   </div>
-                  <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
+                  <h3 className="text-base sm:text-lg font-semibold mb-2">{feature.title}</h3>
                   <p className="text-sm text-muted-foreground">{feature.description}</p>
                 </CardContent>
               </Card>
@@ -258,15 +258,15 @@ const Landing = () => {
 
       {/* Spotlight sections */}
       {spotlights.map((spot) => (
-        <section key={spot.title} className="py-20 px-4">
-          <div className={`max-w-6xl mx-auto flex flex-col ${spot.reverse ? "lg:flex-row-reverse" : "lg:flex-row"} items-center gap-12`}>
-            <div className="flex-1 space-y-5">
-              <div className="h-14 w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
-                <spot.icon className="h-7 w-7 text-primary" />
+        <section key={spot.title} className="py-16 sm:py-20 px-4">
+          <div className={`max-w-6xl mx-auto flex flex-col ${spot.reverse ? "lg:flex-row-reverse" : "lg:flex-row"} items-center gap-8 sm:gap-12`}>
+            <div className="flex-1 space-y-4 sm:space-y-5">
+              <div className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <spot.icon className="h-6 w-6 sm:h-7 sm:w-7 text-primary" />
               </div>
               <p className="text-sm font-semibold text-primary uppercase tracking-wide">{spot.eyebrow}</p>
-              <h2 className="text-3xl font-display font-semibold text-foreground">{spot.title}</h2>
-              <p className="text-muted-foreground leading-relaxed">{spot.description}</p>
+              <h2 className="text-2xl sm:text-3xl font-display font-semibold text-foreground">{spot.title}</h2>
+              <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">{spot.description}</p>
               <ul className="space-y-2.5 pt-2">
                 {spot.points.map((point) => (
                   <li key={point} className="flex items-start gap-2.5 text-sm">
@@ -279,13 +279,13 @@ const Landing = () => {
             {/* Stylized visual placeholder */}
             <div className="flex-1 w-full">
               <Card className="border-border/50 bg-secondary/30 overflow-hidden">
-                <CardContent className="p-6 space-y-3">
+                <CardContent className="p-4 sm:p-6 space-y-3">
                   {spot.points.map((point, i) => (
-                    <div key={point} className="flex items-center gap-3 rounded-lg bg-background border border-border/50 px-4 py-3">
+                    <div key={point} className="flex items-center gap-3 rounded-lg bg-background border border-border/50 px-3 sm:px-4 py-3">
                       <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                         <spot.icon className="h-4 w-4 text-primary" />
                       </div>
-                      <div className="flex-1">
+                      <div className="flex-1 min-w-0">
                         <div className="h-2.5 rounded bg-muted w-3/4" />
                         <div className="h-2 rounded bg-muted/60 w-1/2 mt-1.5" />
                       </div>
@@ -300,21 +300,21 @@ const Landing = () => {
       ))}
 
       {/* CTA Section */}
-      <section className="py-20 px-4 bg-secondary/30">
+      <section className="py-16 sm:py-20 px-4 bg-secondary/30">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl md:text-4xl font-display font-semibold text-foreground">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-display font-semibold text-foreground">
             Ready to get started?
           </h2>
-          <p className="mt-4 text-muted-foreground">
+          <p className="mt-4 text-muted-foreground text-sm sm:text-base">
             Create your organization in minutes — your whole team gets calendars, chat, tasks, and documents from day one.
           </p>
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" asChild>
+          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+            <Button size="lg" asChild className="h-12 px-6 sm:px-8 text-base w-full sm:w-auto">
               <Link to="/signup">
                 Create Your Organization <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" asChild>
+            <Button size="lg" variant="outline" asChild className="h-12 px-6 sm:px-8 text-base w-full sm:w-auto">
               <Link to="/login">Sign In to Dashboard</Link>
             </Button>
           </div>
@@ -322,9 +322,9 @@ const Landing = () => {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-12 px-4">
+      <footer className="border-t border-border py-8 sm:py-12 px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 mb-10">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-8 sm:mb-10">
             <div className="col-span-2 md:col-span-1">
               <p className="font-display font-semibold text-lg">Cadence</p>
               <p className="text-sm text-muted-foreground mt-2">
