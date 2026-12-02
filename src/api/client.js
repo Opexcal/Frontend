@@ -61,8 +61,11 @@ apiClient.interceptors.response.use(
 
     if (error.response) {
       const status = error.response.status
-      if (status === 401 && !isPublicRoute) {
-        // httpOnly cookie is cleared server-side on logout
+      if (status === 401 && !isPublicRoute && !pathname.startsWith('/login')) {
+        // Session expired or invalid — clear the stored token and send the
+        // user back to login. The httpOnly cookie is cleared server-side.
+        localStorage.removeItem('authToken')
+        window.location.href = '/login'
       }
       return Promise.reject(error)
     }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, RotateCcw, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,36 @@ import {
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "sonner";
-import { useNotifications } from "@/context/NotificationContext";
+
+const STORAGE_KEY = "notificationPreferences";
+
+const deepMerge = (defaults, saved) => {
+  if (!saved || typeof saved !== "object") return defaults;
+  const result = { ...defaults };
+  for (const key of Object.keys(saved)) {
+    if (
+      saved[key] &&
+      typeof saved[key] === "object" &&
+      !Array.isArray(saved[key]) &&
+      defaults[key] &&
+      typeof defaults[key] === "object"
+    ) {
+      result[key] = deepMerge(defaults[key], saved[key]);
+    } else {
+      result[key] = saved[key];
+    }
+  }
+  return result;
+};
+
+const loadSavedSettings = (defaults) => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? deepMerge(defaults, JSON.parse(raw)) : defaults;
+  } catch {
+    return defaults;
+  }
+};
 
 /**
  * NotificationSettings - Configure notification preferences
@@ -35,7 +64,6 @@ import { useNotifications } from "@/context/NotificationContext";
  */
 const NotificationSettings = () => {
   const navigate = useNavigate();
-  const { updateSettings, getSettings } = useNotifications();
 
   const defaultSettings = {
     email: {
@@ -102,16 +130,9 @@ const NotificationSettings = () => {
     },
   };
 
-  const [settings, setSettings] = useState(defaultSettings);
+  const [settings, setSettings] = useState(() => loadSavedSettings(defaultSettings));
   const [hasChanges, setHasChanges] = useState(false);
   const [showResetDialog, setShowResetDialog] = useState(false);
-
-  useEffect(() => {
-    const saved = getSettings();
-    if (saved) {
-      setSettings(saved);
-    }
-  }, []);
 
   const handleSettingChange = (path, value) => {
     const newSettings = JSON.parse(JSON.stringify(settings));
@@ -127,7 +148,7 @@ const NotificationSettings = () => {
 
   const handleSave = async () => {
     try {
-      await updateSettings(settings);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
       setHasChanges(false);
       toast.success("Success", {
         description: "Notification settings saved successfully",

@@ -104,8 +104,13 @@ const fetchNotifications = useCallback(async () => {
   } catch (error) {
     console.error('Failed to fetch notifications:', error);
     
-    const isAuthError = error?.message?.includes('auth token') || 
-                        error?.message?.includes('Access denied');
+    const serverMessage = error?.response?.data?.message || '';
+    const isAuthError =
+      error?.response?.status === 401 ||
+      error?.response?.status === 403 ||
+      error?.message?.includes('auth token') ||
+      serverMessage.includes('Access denied') ||
+      serverMessage.includes('token');
     
     if (currentUser && retryCountRef.current < MAX_RETRIES && !isAuthError) {
       const nextRetry = retryCountRef.current + 1;
