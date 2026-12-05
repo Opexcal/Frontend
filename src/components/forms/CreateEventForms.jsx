@@ -11,6 +11,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { toast } from 'sonner';
 import { eventsApi } from "../../api/eventsApi";
+import { projectsApi } from "../../api/projectsApi";
 import { usersApi } from "@/api/usersApi";
 import UserMultiSelect from "@/components/UserMultiSelect";
 import { useAuth } from "@/context/AuthContext";
@@ -24,6 +25,13 @@ const CreateEventForm = ({ onClose, eventData, isEditMode }) => {
   const [recurrence, setRecurrence] = useState({ freq: "", interval: 1, endDate: undefined });
   const [suggestions, setSuggestions] = useState([]);
   const [suggesting, setSuggesting] = useState(false);
+  const [projects, setProjects] = useState([]);
+
+  useEffect(() => {
+    projectsApi.getProjects()
+      .then((res) => setProjects(res?.data?.data || res?.data || []))
+      .catch(() => setProjects([]));
+  }, []);
 
   useEffect(() => {
     if (!canInvite) return;
@@ -63,6 +71,7 @@ const CreateEventForm = ({ onClose, eventData, isEditMode }) => {
     participants: "",
     reminder: existingReminder || "30",
     visibility: isEditMode && eventData ? eventData.visibility : "Public",
+    projectId: isEditMode && eventData?.projectId ? eventData.projectId : "none",
   });
 
   // Load existing recurrence when editing a series master
@@ -156,6 +165,7 @@ const handleSubmit = async (e) => {
       type: formData.eventType || 'Meeting',
       // Backend requires a `groupId` for `GroupOnly` events; the form doesn't collect it yet.
       visibility: formData.visibility === 'GroupOnly' ? 'Public' : formData.visibility,
+      projectId: formData.projectId && formData.projectId !== 'none' ? formData.projectId : null,
       conferencingLink: formData.meetingUrl || null,
       reminders: [{
         type: 'notification',
@@ -336,6 +346,26 @@ const handleSubmit = async (e) => {
     </SelectContent>
   </Select>
 </div>
+
+          {projects.length > 0 && (
+            <div className="space-y-2">
+              <Label htmlFor="project">Project</Label>
+              <Select
+                value={formData.projectId}
+                onValueChange={(value) => setFormData({ ...formData, projectId: value })}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="No project — org-wide" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">No project — org-wide</SelectItem>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="space-y-2">
             <Label htmlFor="startTime">Start Time</Label>

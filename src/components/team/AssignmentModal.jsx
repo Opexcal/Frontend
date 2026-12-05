@@ -32,6 +32,7 @@ import {
 } from "@/components/ui/form";
 import PriorityBadge from "./PriorityBadge";
 import { tasksApi } from '@/api/taskApi';
+import { projectsApi } from '@/api/projectsApi';
 import { toast } from "sonner";
 
 /**
@@ -53,6 +54,7 @@ const assignmentSchema = yup.object({
     .oneOf(['High', 'Medium', 'Low'], "Invalid priority")
     .required("Priority is required"),
   dueDate: yup.string().required("Due date is required"),
+  projectId: yup.string().optional(),
   conferenceLink: yup.string().url("Must be a valid URL").optional(), // ✅ Re-added as optional
 });
 
@@ -68,6 +70,14 @@ const AssignmentModal = ({
   existingTask = null,
 }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const [projects, setProjects] = useState([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    projectsApi.getProjects()
+      .then((res) => setProjects(res?.data?.data || res?.data || []))
+      .catch(() => setProjects([]));
+  }, [isOpen]);
 
   const form = useForm({
     resolver: yupResolver(assignmentSchema),
@@ -77,6 +87,7 @@ const AssignmentModal = ({
       assignee: existingTask?.assigneeId || "",
       priority: existingTask?.priority || "Medium",
       dueDate: existingTask?.dueDate || "",
+      projectId: existingTask?.projectId || "none",
       conferenceLink: existingTask?.conferenceLink || "",
     },
   });
@@ -100,6 +111,9 @@ const AssignmentModal = ({
         // Only add conferenceLink if it has a value
         if (data.conferenceLink && data.conferenceLink.trim()) {
           taskData.conferenceLink = data.conferenceLink;
+        }
+        if (data.projectId && data.projectId !== 'none') {
+          taskData.projectId = data.projectId;
         }
         
         console.log('📤 Sending to API:', taskData); // Debug log
@@ -273,6 +287,32 @@ const AssignmentModal = ({
                     </FormItem>
                   )}
                 />
+
+                {projects.length > 0 && (
+                  <FormField
+                    control={form.control}
+                    name="projectId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Project (Optional)</FormLabel>
+                        <Select value={field.value || 'none'} onValueChange={field.onChange}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="No project — org-wide" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="none">No project — org-wide</SelectItem>
+                            {projects.map((p) => (
+                              <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 <FormField
                   control={form.control}

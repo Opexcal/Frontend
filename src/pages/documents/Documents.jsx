@@ -16,12 +16,13 @@ import {
 import {
   FileText, FileSpreadsheet, FileImage, FileArchive, Presentation,
   File, Search, Upload, Download, Trash2, Users, Building2,
-  ExternalLink, Loader2,
+  ExternalLink, Loader2, FolderKanban,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "../../context/AuthContext";
 import { documentsApi } from "../../api/documentsApi";
 import { groupsApi } from "../../api/groupsApi";
+import { projectsApi } from "../../api/projectsApi";
 
 const ORG_SCOPE = "__org__";
 
@@ -93,6 +94,7 @@ const Documents = () => {
   const { user } = useAuth();
   const [documents, setDocuments] = useState([]);
   const [groups, setGroups] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -108,12 +110,14 @@ const Documents = () => {
   const fetchAll = async () => {
     try {
       setLoading(true);
-      const [docsRes, groupsRes] = await Promise.all([
+      const [docsRes, groupsRes, projectsRes] = await Promise.all([
         documentsApi.list(),
         groupsApi.getGroups().catch(() => null),
+        projectsApi.getProjects().catch(() => null),
       ]);
       setDocuments(docsRes?.data?.documents || []);
       setGroups(groupsRes?.data || []);
+      setProjects(projectsRes?.data?.data || projectsRes?.data || []);
     } catch (error) {
       toast.error("Failed to load documents", { description: error?.message });
     } finally {
@@ -128,9 +132,14 @@ const Documents = () => {
     [groups, user?.id]
   );
   const uploadableGroups = isAdmin ? groups : myGroups;
+  const myProjects = useMemo(
+    () => projects.filter((p) => p.members?.some((m) => m.id === user?.id)),
+    [projects, user?.id]
+  );
+  const uploadableProjects = isAdmin ? projects : myProjects;
 
   const orgDocs = useMemo(
-    () => documents.filter((d) => !d.groupId),
+    () => documents.filter((d) => !d.groupId && !d.projectId),
     [documents]
   );
   const groupDocs = useMemo(() => {
@@ -138,6 +147,15 @@ const Documents = () => {
     documents.filter((d) => d.groupId).forEach((d) => {
       const key = d.groupId;
       if (!map.has(key)) map.set(key, { group: d.group, docs: [] });
+      map.get(key).docs.push(d);
+    });
+    return [...map.values()];
+  }, [documents]);
+  const projectDocs = useMemo(() => {
+    const map = new Map();
+    documents.filter((d) => d.projectId && !d.groupId).forEach((d) => {
+      const key = d.projectId;
+      if (!map.has(key)) map.set(key, { project: d.project, docs: [] });
       map.get(key).docs.push(d);
     });
     return [...map.values()];
@@ -158,7 +176,11 @@ const Documents = () => {
     setFile(null);
     setTitle("");
     setDescription("");
-    setScope(isAdmin ? ORG_SCOPE : (uploadableGroups[0] ? `group:${uploadableGroups[0].id}` : ORG_SCOPE));
+    const fallback =
+      (isAdmin ? ORG_SCOPE : null) ||
+      (uploadableGroups[0] ? `group:${uploadableGroups[0].id}` : null) ||
+      (uploadableProjects[0] ? `project:${uploadableProjects[0].id}` : ORG_SCOPE);
+    setScope(fallback);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -176,6 +198,9 @@ const Documents = () => {
       if (description) formData.append("description", description);
       if (scope === ORG_SCOPE) {
         formData.append("scope", "organization");
+      } else if (scope.startsWith("project:")) {
+        formData.append("scope", "project");
+        formData.append("projectId", scope.replace("project:", ""));
       } else {
         formData.append("scope", "group");
         formData.append("groupId", scope.replace("group:", ""));
@@ -280,7 +305,15 @@ const Documents = () => {
               "No documents in this group yet."
             )
           )}
-          {search && orgDocs.length + groupDocs.reduce((n, g) => n + g.docs.length, 0) === 0 && (
+          {projectDocs.map(({ project, docs }) =>
+            renderSection(
+              <span className="flex items-center gap-2">{project?.name || "Project"} <FolderKanban className="h-3.5 w-3.5 text-muted-foreground" /></span>,
+              <FolderKanban className="h-4 w-4 text-primary" />,
+              docs,
+              "No documents in this project yet."
+            )
+          )}
+          {search && orgDocs.length + groupDocs.reduce((n, g) => n + g.docs.length, 0) + projectDocs.reduce((n, g) => n + g.docs.length, 0) === 0 && (
             <p className="text-sm text-muted-foreground text-center py-8">No documents match your search.</p>
           )}
         </div>
@@ -333,6 +366,11 @@ const Documents = () => {
                   {uploadableGroups.map((g) => (
                     <SelectItem key={g.id} value={`group:${g.id}`}>
                       {g.name} members only
+                    </SelectItem>
+                  ))}
+                  {uploadableProjects.map((p) => (
+                    <SelectItem key={p.id} value={`project:${p.id}`}>
+                      {p.name} members only
                     </SelectItem>
                   ))}
                 </SelectContent>

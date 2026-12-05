@@ -132,8 +132,8 @@ export const analyticsApi = {
   getWorkload: (projectId = null) =>
     apiClient.get('/analytics/workload', { params: { ...(projectId && { projectId }) } }),
 
-  getBurndown: (days = 14) =>
-    apiClient.get('/analytics/burndown', { params: { days } }),
+  getBurndown: (days = 14, projectId = null) =>
+    apiClient.get('/analytics/burndown', { params: { days, ...(projectId && { projectId }) } }),
 
   getMemberPerformance: (userId) =>
     apiClient.get(`/analytics/member/${userId}`),
