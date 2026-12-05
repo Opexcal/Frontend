@@ -13,6 +13,7 @@ import {toast} from 'sonner'; // ✅ CHANGE to sonner toast
 import { tasksApi } from '@/api/taskApi';
 import { usersApi } from '@/api/usersApi';
 import { sprintsApi } from '@/api/sprintsApi';
+import { projectsApi } from '@/api/projectsApi';
 import UserMultiSelect from '@/components/UserMultiSelect'; // ✅ ADD this import
 import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -28,9 +29,11 @@ const CreateTaskForm = ({ onClose }) => {
     assignees: [],
     priority: "",
     sprintId: "none",
+    projectId: "none",
   });
   const [teamMembers, setTeamMembers] = useState([]);
   const [sprints, setSprints] = useState([]);
+  const [projects, setProjects] = useState([]);
   const { user } = useAuth();
 
 // Add this helper to check if user can assign tasks
@@ -60,6 +63,13 @@ useEffect(() => {
   sprintsApi.list()
     .then((res) => setSprints((res?.data?.sprints || []).filter((s) => s.status !== 'completed')))
     .catch(() => setSprints([]));
+}, []);
+
+// Fetch projects the user belongs to (admins see all)
+useEffect(() => {
+  projectsApi.getProjects()
+    .then((res) => setProjects(res?.data?.data || res?.data || []))
+    .catch(() => setProjects([]));
 }, []);
 
   // ✅ SINGLE handleSubmit function (removed duplicate)
@@ -97,6 +107,9 @@ const handleSubmit = async (e) => {
     } else {
       // Backend requires at least one assignee; default to "me" for personal tasks.
       taskData.assignees = [user?.id || user?._id].filter(Boolean);
+    }
+    if (formData.projectId && formData.projectId !== 'none') {
+      taskData.projectId = formData.projectId;
     }
     if (formData.sprintId && formData.sprintId !== 'none') {
       taskData.sprintId = formData.sprintId;
@@ -179,7 +192,38 @@ const handleSubmit = async (e) => {
         </Popover>
       </div>
 
-      {sprints.length > 0 && (
+      {projects.length > 0 && (
+        <div className="space-y-2">
+          <Label htmlFor="project">Project (optional)</Label>
+          <Select
+            value={formData.projectId}
+            onValueChange={(value) =>
+              setFormData({ ...formData, projectId: value, sprintId: "none" })
+            }
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="No project — org-wide" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No project — org-wide</SelectItem>
+              {projects.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      {(() => {
+        const visibleSprints =
+          formData.projectId && formData.projectId !== 'none'
+            ? sprints.filter(
+                (s) => !s.projectId || s.projectId === formData.projectId
+              )
+            : sprints;
+        return visibleSprints.length > 0 && (
         <div className="space-y-2">
           <Label htmlFor="sprint">Sprint (optional)</Label>
           <Select
@@ -191,7 +235,7 @@ const handleSubmit = async (e) => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">No sprint — normal task</SelectItem>
-              {sprints.map((s) => (
+              {visibleSprints.map((s) => (
                 <SelectItem key={s.id} value={s.id}>
                   {s.name} ({s.status})
                 </SelectItem>
@@ -199,7 +243,8 @@ const handleSubmit = async (e) => {
             </SelectContent>
           </Select>
         </div>
-      )}
+        );
+      })()}
 
       <div className="space-y-2">
         <Label htmlFor="priority">Priority *</Label>

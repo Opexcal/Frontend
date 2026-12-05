@@ -8,7 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import {
   Users, Building2, CheckSquare, Calendar, Activity,
   TrendingUp, Download, Settings, FileText, AlertTriangle,
-  Plus, Send, BarChart3, Loader2, AlertCircle,MessageSquare, UserPlus  // <- Add these two
+  Plus, Send, BarChart3, Loader2, AlertCircle,MessageSquare, UserPlus, FolderKanban  // <- Add these two
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -30,6 +30,7 @@ import {
 import { useDashboard } from '@/hooks/useDashboard';
 import { format } from "date-fns";
 import { analyticsApi } from '@/api/analyticsApi';
+import { projectsApi } from '@/api/projectsApi';
 import AddUserModal from '../admin/users/AddUserModal';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
@@ -42,6 +43,8 @@ const ManagerDashboard = () => {
   const { user } = useAuth();
   const { data, loading, error } = useDashboard();
   const [dateRange, setDateRange] = useState("month");
+  const [projectId, setProjectId] = useState("all");
+  const [projects, setProjects] = useState([]);
 
     const [chartData, setChartData] = useState({
     userGrowth: [],
@@ -59,14 +62,15 @@ useEffect(() => {
   const fetchAnalytics = async () => {
     setAnalyticsLoading(true);
     try {
+      const pid = projectId === "all" ? null : projectId;
       const [userGrowth, taskComp, eventAtt, performers, deptPerf, kpis, workload] = await Promise.all([
         analyticsApi.getUserGrowth(dateRange).catch(() => ({ data: [] })),
-        analyticsApi.getTaskCompletion(dateRange).catch(() => ({ data: [] })),
-        analyticsApi.getEventAttendance(dateRange).catch(() => ({ data: [] })),
-        analyticsApi.getTopPerformers().catch(() => ({ data: [] })),
-        analyticsApi.getDepartmentPerformance().catch(() => ({ data: [] })),
-        analyticsApi.getKPIs().catch(() => ({ data: null })),
-        analyticsApi.getWorkload().catch(() => ({ data: { workload: [] } }))
+        analyticsApi.getTaskCompletion(dateRange, pid).catch(() => ({ data: [] })),
+        analyticsApi.getEventAttendance(dateRange, pid).catch(() => ({ data: [] })),
+        analyticsApi.getTopPerformers(5, pid).catch(() => ({ data: [] })),
+        analyticsApi.getDepartmentPerformance(pid).catch(() => ({ data: [] })),
+        analyticsApi.getKPIs(pid).catch(() => ({ data: null })),
+        analyticsApi.getWorkload(pid).catch(() => ({ data: { workload: [] } }))
       ]);
 
       console.log('📊 KPIs Raw Response:', kpis);
@@ -111,7 +115,14 @@ setChartData({
 
   // Run immediately when component mounts, then whenever dependencies change
   fetchAnalytics();
-}, [dateRange]); // Remove loading and error from dependencies
+}, [dateRange, projectId]); // Remove loading and error from dependencies
+
+// Load projects for the filter dropdown (admins see all; staff see theirs)
+useEffect(() => {
+  projectsApi.getProjects()
+    .then((res) => setProjects(res?.data?.data || res?.data || []))
+    .catch(() => setProjects([]));
+}, []);
 
 
 
@@ -372,6 +383,29 @@ const recentActivity = (data.recentActivity.notifications || []).slice(0, 10);
           </p>
         </div>
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap">
+         {projects.length > 0 && (
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <Button variant="outline" className="max-w-full gap-2 px-2 text-xs sm:px-4 sm:text-sm">
+        <FolderKanban className="h-4 w-4" />
+        {projectId === "all"
+          ? "All Projects"
+          : projects.find((p) => p.id === projectId)?.name || "Project"}
+      </Button>
+    </DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      <DropdownMenuItem onClick={() => setProjectId("all")}>
+        All Projects
+      </DropdownMenuItem>
+      {projects.map((p) => (
+        <DropdownMenuItem key={p.id} onClick={() => setProjectId(p.id)}>
+          <span className="h-2 w-2 rounded-full mr-2" style={{ backgroundColor: p.color || "#888" }} />
+          {p.name}
+        </DropdownMenuItem>
+      ))}
+    </DropdownMenuContent>
+  </DropdownMenu>
+)}
          <DropdownMenu>
   <DropdownMenuTrigger asChild>
     <Button variant="outline" className="max-w-full gap-2 px-2 text-xs sm:px-4 sm:text-sm">

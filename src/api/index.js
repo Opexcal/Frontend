@@ -8,3 +8,4 @@ export { usersApi } from './usersApi';
 export { analyticsApi } from './analyticsApi'; // Add this
 export { default as apiClient } from './client';
 export { teamApi } from './teamApi';
+export { projectsApi } from './projectsApi';

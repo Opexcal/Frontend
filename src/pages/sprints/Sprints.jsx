@@ -17,6 +17,7 @@ import { Plus, Zap, Users, CheckCircle2, CalendarDays, Trash2, Loader2 } from "l
 import { toast } from "sonner";
 import { useAuth } from "../../context/AuthContext";
 import { sprintsApi } from "../../api/sprintsApi";
+import { projectsApi } from "../../api/projectsApi";
 
 const STATUS_ORDER = ["active", "planned", "completed"];
 const STATUS_LABEL = { active: "Active", planned: "Planned", completed: "Completed" };
@@ -58,6 +59,12 @@ const SprintCard = ({ sprint, isAdmin, onStatusChange, onDelete }) => {
             <span className="flex items-center gap-1">
               <Users className="h-3.5 w-3.5" />{sprint.assigneeCount} assignees
             </span>
+            {sprint.project && (
+              <span className="flex items-center gap-1">
+                <span className="h-2 w-2 rounded-full" style={{ backgroundColor: sprint.project.color || "#888" }} />
+                {sprint.project.name}
+              </span>
+            )}
           </div>
           <div>
             <div className="flex justify-between text-xs mb-1">
@@ -98,7 +105,8 @@ const Sprints = () => {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({ name: "", goal: "", startDate: "", endDate: "", status: "planned" });
+  const [form, setForm] = useState({ name: "", goal: "", startDate: "", endDate: "", status: "planned", projectId: "none" });
+  const [projects, setProjects] = useState([]);
 
   const isAdmin = ["SuperAdmin", "Admin"].includes(user?.role);
 
@@ -116,6 +124,9 @@ const Sprints = () => {
 
   useEffect(() => {
     fetchSprints();
+    projectsApi.getProjects()
+      .then((res) => setProjects(res?.data?.data || res?.data || []))
+      .catch(() => setProjects([]));
     const handler = () => fetchSprints();
     window.addEventListener("cadence:refresh-sprints", handler);
     return () => window.removeEventListener("cadence:refresh-sprints", handler);
@@ -138,12 +149,13 @@ const Sprints = () => {
       setSaving(true);
       const res = await sprintsApi.create({
         ...form,
+        projectId: form.projectId === "none" ? null : form.projectId,
         startDate: new Date(form.startDate).toISOString(),
         endDate: new Date(form.endDate).toISOString(),
       });
       toast.success("Sprint created");
       setDialogOpen(false);
-      setForm({ name: "", goal: "", startDate: "", endDate: "", status: "planned" });
+      setForm({ name: "", goal: "", startDate: "", endDate: "", status: "planned", projectId: "none" });
       if (res?.data?.sprint?.id) navigate(`/sprints/${res.data.sprint.id}`);
       else fetchSprints();
     } catch (error) {
@@ -242,6 +254,20 @@ const Sprints = () => {
               <Label htmlFor="sprint-goal">Goal</Label>
               <Textarea id="sprint-goal" rows={2} value={form.goal} onChange={(e) => setForm({ ...form, goal: e.target.value })} placeholder="What should this sprint achieve?" />
             </div>
+            {projects.length > 0 && (
+              <div className="space-y-2">
+                <Label>Project</Label>
+                <Select value={form.projectId} onValueChange={(v) => setForm({ ...form, projectId: v })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">No project — org-wide</SelectItem>
+                    {projects.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-2">
                 <Label htmlFor="sprint-start">Start date *</Label>

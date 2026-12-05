@@ -88,6 +88,8 @@ const DocumentViewer = lazy(() => import("./pages/documents/DocumentViewer"));
 const PlatformOrgs = lazy(() => import("./pages/platform/PlatformOrgs"));
 const Sprints = lazy(() => import("./pages/sprints/Sprints"));
 const SprintDetail = lazy(() => import("./pages/sprints/SprintDetail"));
+const Projects = lazy(() => import("./pages/projects/Projects"));
+const ProjectDetails = lazy(() => import("./pages/projects/ProjectDetails"));
 
 
 
@@ -168,6 +170,10 @@ function AppRoutes() {
   {/* Sprints (all authenticated users) */}
   <Route path="/sprints" element={<Sprints />} />
   <Route path="/sprints/:id" element={<SprintDetail />} />
+
+  {/* Projects (members see their projects; admins see all) */}
+  <Route path="/projects" element={<Projects />} />
+  <Route path="/projects/:id" element={<ProjectDetails />} />
 
   {/* Team Management (Admin/Manager only) */}
   <Route path="/team/dashboard" element={<ProtectedRoute allowedRoles={["Admin", "SuperAdmin"]}><TeamDashboard /></ProtectedRoute>} />

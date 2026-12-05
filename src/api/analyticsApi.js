@@ -4,20 +4,20 @@ export const analyticsApi = {
   getUserGrowth: (range = 'month') => 
     apiClient.get('/analytics/user-growth', { params: { range } }),
   
-  getTaskCompletion: (range = 'month') => 
-    apiClient.get('/analytics/task-completion', { params: { range } }),
-  
-  getEventAttendance: (range = 'month') => 
-    apiClient.get('/analytics/event-attendance', { params: { range } }),
-  
-  getTopPerformers: (limit = 5) => 
-    apiClient.get('/analytics/top-performers', { params: { limit } }),
-  
-  getDepartmentPerformance: () => 
-    apiClient.get('/analytics/department-performance'),
-  
-  getKPIs: () => 
-    apiClient.get('/analytics/kpis'),
+  getTaskCompletion: (range = 'month', projectId = null) =>
+    apiClient.get('/analytics/task-completion', { params: { range, ...(projectId && { projectId }) } }),
+
+  getEventAttendance: (range = 'month', projectId = null) =>
+    apiClient.get('/analytics/event-attendance', { params: { range, ...(projectId && { projectId }) } }),
+
+  getTopPerformers: (limit = 5, projectId = null) =>
+    apiClient.get('/analytics/top-performers', { params: { limit, ...(projectId && { projectId }) } }),
+
+  getDepartmentPerformance: (projectId = null) =>
+    apiClient.get('/analytics/department-performance', { params: { ...(projectId && { projectId }) } }),
+
+  getKPIs: (projectId = null) =>
+    apiClient.get('/analytics/kpis', { params: { ...(projectId && { projectId }) } }),
     
   getTaskReports: (range = 'month', groupId = null) => 
     apiClient.get('/analytics/task-reports', { 
@@ -129,8 +129,8 @@ export const analyticsApi = {
     }
   },
 
-  getWorkload: () =>
-    apiClient.get('/analytics/workload'),
+  getWorkload: (projectId = null) =>
+    apiClient.get('/analytics/workload', { params: { ...(projectId && { projectId }) } }),
 
   getBurndown: (days = 14) =>
     apiClient.get('/analytics/burndown', { params: { days } }),

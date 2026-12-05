@@ -26,7 +26,7 @@ import {
   Plus,
   Clock,
   BarChart3, MessageSquare, Activity, FileText, Zap,
-  ChevronRight,User
+  ChevronRight,User,FolderKanban
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +47,7 @@ const mainNavItems = [
   { title: "Calendar", url: "/calendar", icon: Calendar },
   { title: "My Tasks", url: "/tasks", icon: CheckSquare },
   { title: "Sprints", url: "/sprints", icon: Zap },
+  { title: "Projects", url: "/projects", icon: FolderKanban },
   { title: "Chat", url: "/chat", icon: MessageSquare },
   { title: "Activity", url: "/activity", icon: Activity },
   { title: "Documents", url: "/documents", icon: FileText },
