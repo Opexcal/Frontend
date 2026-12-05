@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Hash, Users, Send, MessageSquare, Pin, PinOff, Reply, ArrowLeft,
-  Paperclip, X, FileText,
+  Paperclip, X, FileText, FolderKanban,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useChat } from '../../context/ChatContext';
@@ -174,7 +174,7 @@ const ConversationList = ({ conversations, activeId, onSelect, loading }) => {
     <div className="p-2 space-y-1">
       {conversations.map((c) => {
         const isActive = c.id === activeId;
-        const Icon = c.type === 'GENERAL' ? Hash : Users;
+        const Icon = c.type === 'GENERAL' ? Hash : c.type === 'PROJECT' ? FolderKanban : Users;
         return (
           <button
             key={c.id}
@@ -183,9 +183,16 @@ const ConversationList = ({ conversations, activeId, onSelect, loading }) => {
               isActive ? 'bg-primary/10' : 'hover:bg-muted'
             }`}
           >
-            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-              c.type === 'GENERAL' ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground'
-            }`}>
+            <div
+              className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                c.type === 'GENERAL'
+                  ? 'bg-primary/15 text-primary'
+                  : c.type === 'PROJECT' && c.project?.color
+                    ? 'text-white'
+                    : 'bg-muted text-muted-foreground'
+              }`}
+              style={c.type === 'PROJECT' && c.project?.color ? { backgroundColor: c.project.color } : undefined}
+            >
               <Icon className="h-4 w-4" />
             </div>
             <div className="flex-1 min-w-0">
@@ -352,6 +359,11 @@ const MessagePane = ({ conversation, onBack }) => {
         </Button>
         {conversation?.type === 'GENERAL' ? (
           <Hash className="h-5 w-5 text-primary flex-shrink-0" />
+        ) : conversation?.type === 'PROJECT' ? (
+          <FolderKanban
+            className="h-5 w-5 flex-shrink-0"
+            style={{ color: conversation?.project?.color || undefined }}
+          />
         ) : (
           <Users className="h-5 w-5 text-muted-foreground flex-shrink-0" />
         )}

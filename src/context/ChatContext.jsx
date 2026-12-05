@@ -253,6 +253,8 @@ export const ChatProvider = ({ children }) => {
       refreshConversations();
     });
 
+    socket.on('chat:refresh', () => refreshConversations());
+
     socket.on('message:pinned', ({ conversationId }) => {
       if (conversationId === activeRef.current) {
         loadPinnedRef.current?.();

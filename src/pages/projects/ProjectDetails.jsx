@@ -175,8 +175,15 @@ const ProjectDetails = () => {
               )}
             </div>
           </div>
-          {isAdmin && (
-            <div className="flex gap-2">
+          <div className="flex gap-2">
+            {project.conversations?.[0]?.id &&
+              (project.members || []).some((m) => m.id === user?.id) && (
+                <Button variant="outline" asChild>
+                  <Link to={`/chat/${project.conversations[0].id}`}>Open Chat</Link>
+                </Button>
+              )}
+            {isAdmin && (
+              <>
               <Button variant="outline" onClick={() => setEditing(true)}>
                 Edit
               </Button>
@@ -186,8 +193,9 @@ const ProjectDetails = () => {
               <Button variant="destructive" size="icon" onClick={() => setShowDelete(true)}>
                 <Trash2 className="h-4 w-4" />
               </Button>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
 
         <Tabs defaultValue="overview">
