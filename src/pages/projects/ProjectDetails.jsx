@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
-import { ArrowLeft, FolderKanban, UserPlus, Trash2 } from "lucide-react";
+import { ArrowLeft, FolderKanban, UserPlus, Trash2, Plus, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -26,8 +26,12 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
+import CreateTaskForm from "@/components/forms/CreateTaskForms";
 import { projectsApi } from "@/api/projectsApi";
 import { usersApi } from "@/api/usersApi";
 import { tasksApi } from "@/api/taskApi";
@@ -52,6 +56,10 @@ const ProjectDetails = () => {
 
   const [showMembers, setShowMembers] = useState(false);
   const [showDelete, setShowDelete] = useState(false);
+  const [showTaskDialog, setShowTaskDialog] = useState(false);
+  const [showSprintDialog, setShowSprintDialog] = useState(false);
+  const [sprintSaving, setSprintSaving] = useState(false);
+  const [sprintForm, setSprintForm] = useState({ name: "", goal: "", startDate: "", endDate: "", status: "planned" });
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
@@ -125,6 +133,31 @@ const ProjectDetails = () => {
       navigate("/projects");
     } catch (err) {
       toast.error(err?.response?.data?.message || "Failed to delete project");
+    }
+  };
+
+  const handleCreateSprint = async (e) => {
+    e.preventDefault();
+    if (!sprintForm.name || !sprintForm.startDate || !sprintForm.endDate) {
+      toast.error("Name and dates are required");
+      return;
+    }
+    try {
+      setSprintSaving(true);
+      await sprintsApi.create({
+        ...sprintForm,
+        projectId: id,
+        startDate: new Date(sprintForm.startDate).toISOString(),
+        endDate: new Date(sprintForm.endDate).toISOString(),
+      });
+      toast.success("Sprint created");
+      setShowSprintDialog(false);
+      setSprintForm({ name: "", goal: "", startDate: "", endDate: "", status: "planned" });
+      fetchSprints();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Failed to create sprint");
+    } finally {
+      setSprintSaving(false);
     }
   };
 
@@ -234,6 +267,12 @@ const ProjectDetails = () => {
           </TabsContent>
 
           <TabsContent value="tasks" className="mt-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Tasks</h2>
+              <Button size="sm" onClick={() => setShowTaskDialog(true)}>
+                <Plus className="h-4 w-4 mr-1" /> New Task
+              </Button>
+            </div>
             {tasks.length === 0 ? (
               <Card className="p-8 text-center text-muted-foreground">
                 No tasks in this project yet.
@@ -260,6 +299,12 @@ const ProjectDetails = () => {
           </TabsContent>
 
           <TabsContent value="sprints" className="mt-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Sprints</h2>
+              <Button size="sm" onClick={() => setShowSprintDialog(true)}>
+                <Plus className="h-4 w-4 mr-1" /> New Sprint
+              </Button>
+            </div>
             {sprints.length === 0 ? (
               <Card className="p-8 text-center text-muted-foreground">
                 No sprints in this project yet.
@@ -304,16 +349,16 @@ const ProjectDetails = () => {
 
       {/* Edit dialog */}
       <Dialog open={editing} onOpenChange={setEditing}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Project</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div>
+            <div className="space-y-2">
               <Label>Name</Label>
               <Input value={editName} onChange={(e) => setEditName(e.target.value)} />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>Description</Label>
               <Textarea
                 value={editDesc}
@@ -321,9 +366,9 @@ const ProjectDetails = () => {
                 rows={3}
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>Status</Label>
-              <div className="flex gap-2 mt-2">
+              <div className="flex gap-2">
                 {["active", "on-hold", "completed", "archived"].map((s) => (
                   <Button
                     key={s}
@@ -342,6 +387,97 @@ const ProjectDetails = () => {
             <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
             <Button onClick={saveEdit}>Save</Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create task dialog — project is pre-selected and locked */}
+      <Dialog open={showTaskDialog} onOpenChange={setShowTaskDialog}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="font-display text-xl text-primary">
+              Create Task — {project.name}
+            </DialogTitle>
+          </DialogHeader>
+          <CreateTaskForm
+            defaultProjectId={id}
+            stayOnPage
+            onClose={() => {
+              setShowTaskDialog(false);
+              fetchTasks();
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      {/* Create sprint dialog — project is fixed */}
+      <Dialog open={showSprintDialog} onOpenChange={setShowSprintDialog}>
+        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>New Sprint — {project.name}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleCreateSprint} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="pd-sprint-name">Name *</Label>
+              <Input
+                id="pd-sprint-name"
+                value={sprintForm.name}
+                onChange={(e) => setSprintForm({ ...sprintForm, name: e.target.value })}
+                placeholder="e.g. Sprint 1 — MVP"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="pd-sprint-goal">Goal</Label>
+              <Textarea
+                id="pd-sprint-goal"
+                rows={2}
+                value={sprintForm.goal}
+                onChange={(e) => setSprintForm({ ...sprintForm, goal: e.target.value })}
+                placeholder="What should this sprint achieve?"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <Label htmlFor="pd-sprint-start">Start date *</Label>
+                <Input
+                  id="pd-sprint-start"
+                  type="date"
+                  value={sprintForm.startDate}
+                  onChange={(e) => setSprintForm({ ...sprintForm, startDate: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="pd-sprint-end">End date *</Label>
+                <Input
+                  id="pd-sprint-end"
+                  type="date"
+                  value={sprintForm.endDate}
+                  onChange={(e) => setSprintForm({ ...sprintForm, endDate: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Status</Label>
+              <Select
+                value={sprintForm.status}
+                onValueChange={(v) => setSprintForm({ ...sprintForm, status: v })}
+              >
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="planned">Planned</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setShowSprintDialog(false)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={sprintSaving}>
+                {sprintSaving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                Create Sprint
+              </Button>
+            </DialogFooter>
+          </form>
         </DialogContent>
       </Dialog>
 
@@ -435,7 +571,7 @@ const MembersDialog = ({ open, onOpenChange, project, onChanged }) => {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Manage Members — {project?.name}</DialogTitle>
         </DialogHeader>

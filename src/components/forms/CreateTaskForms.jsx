@@ -19,7 +19,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 
-const CreateTaskForm = ({ onClose }) => {
+const CreateTaskForm = ({ onClose, defaultProjectId, stayOnPage }) => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [dueDate, setDueDate] = useState();
@@ -29,7 +29,7 @@ const CreateTaskForm = ({ onClose }) => {
     assignees: [],
     priority: "",
     sprintId: "none",
-    projectId: "none",
+    projectId: defaultProjectId || "none",
   });
   const [teamMembers, setTeamMembers] = useState([]);
   const [sprints, setSprints] = useState([]);
@@ -108,7 +108,9 @@ const handleSubmit = async (e) => {
       // Backend requires at least one assignee; default to "me" for personal tasks.
       taskData.assignees = [user?.id || user?._id].filter(Boolean);
     }
-    if (formData.projectId && formData.projectId !== 'none') {
+    if (defaultProjectId) {
+      taskData.projectId = defaultProjectId;
+    } else if (formData.projectId && formData.projectId !== 'none') {
       taskData.projectId = formData.projectId;
     }
     if (formData.sprintId && formData.sprintId !== 'none') {
@@ -120,7 +122,7 @@ const handleSubmit = async (e) => {
     });
     window.dispatchEvent(new Event('cadence:refresh-notifications'));
     onClose();
-    navigate(`/tasks/${response.data.task._id}`);
+    if (!stayOnPage) navigate(`/tasks/${response.data.task._id}`);
   } catch (error) {
     toast.error("Error creating task", {
       description: error.response?.data?.message || "Something went wrong",
@@ -192,7 +194,7 @@ const handleSubmit = async (e) => {
         </Popover>
       </div>
 
-      {projects.length > 0 && (
+      {!defaultProjectId && projects.length > 0 && (
         <div className="space-y-2">
           <Label htmlFor="project">Project (optional)</Label>
           <Select
@@ -219,9 +221,7 @@ const handleSubmit = async (e) => {
       {(() => {
         const visibleSprints =
           formData.projectId && formData.projectId !== 'none'
-            ? sprints.filter(
-                (s) => !s.projectId || s.projectId === formData.projectId
-              )
+            ? sprints.filter((s) => s.projectId === formData.projectId)
             : sprints;
         return visibleSprints.length > 0 && (
         <div className="space-y-2">

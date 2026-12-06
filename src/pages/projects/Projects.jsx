@@ -217,13 +217,13 @@ const CreateProjectDialog = ({ open, onOpenChange, onSuccess }) => {
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Create Project</DialogTitle>
         </DialogHeader>
 
         <div className="space-y-4">
-          <div>
+          <div className="space-y-2">
             <Label>Project Name</Label>
             <Input
               value={name}
@@ -231,7 +231,7 @@ const CreateProjectDialog = ({ open, onOpenChange, onSuccess }) => {
               placeholder="e.g., Mobile App Redesign"
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label>Description</Label>
             <Textarea
               value={description}
@@ -240,9 +240,9 @@ const CreateProjectDialog = ({ open, onOpenChange, onSuccess }) => {
               rows={3}
             />
           </div>
-          <div>
+          <div className="space-y-2">
             <Label>Color</Label>
-            <div className="flex gap-2 mt-2">
+            <div className="flex flex-wrap gap-2">
               {PROJECT_COLORS.map((c) => (
                 <button
                   key={c}
@@ -256,23 +256,23 @@ const CreateProjectDialog = ({ open, onOpenChange, onSuccess }) => {
               ))}
             </div>
           </div>
-          <div>
+          <div className="space-y-2">
             <Label>Members</Label>
-            <ScrollArea className="h-40 mt-2 border rounded-md p-2">
+            <ScrollArea className="h-40 border rounded-md p-2">
               {orgUsers.length === 0 ? (
                 <p className="text-sm text-muted-foreground p-2">Loading members…</p>
               ) : (
                 orgUsers.map((u) => (
                   <label
                     key={u.id}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted cursor-pointer text-sm"
+                    className="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-muted cursor-pointer text-sm min-w-0"
                   >
                     <Checkbox
                       checked={members.includes(u.id)}
                       onCheckedChange={() => toggleMember(u.id)}
                     />
-                    <span>{u.name}</span>
-                    <span className="text-muted-foreground text-xs">{u.email}</span>
+                    <span className="truncate">{u.name}</span>
+                    <span className="text-muted-foreground text-xs truncate">{u.email}</span>
                   </label>
                 ))
               )}
