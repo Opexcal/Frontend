@@ -75,10 +75,22 @@ const loadCurrentUser = useCallback(async () => {
       throw new Error('No user data received');
     }
 
+    // The login response returns a slimmer user object than /auth/me
+    // (no groups, permissions, or full organization). Fetch /me so the
+    // user shape is identical to a fresh page load — otherwise components
+    // expecting those fields can crash on first render after login.
+    let fullUserData = userData;
+    try {
+      const meRes = await authApi.getMe();
+      fullUserData = meRes.data?.user || meRes.user || meRes.data || userData;
+    } catch {
+      // Fall back to the login response user if /me fails
+    }
+
     // Auth is handled via httpOnly cookie set by the server
     const normalizedUser = {
-      ...userData,
-      role: userData.role,
+      ...fullUserData,
+      role: fullUserData.role,
     };
     setUser(normalizedUser);
 
@@ -96,9 +108,17 @@ const loadCurrentUser = useCallback(async () => {
       throw new Error('No user data received');
     }
 
+    let fullUserData = userData;
+    try {
+      const meRes = await authApi.getMe();
+      fullUserData = meRes.data?.user || meRes.user || meRes.data || userData;
+    } catch {
+      // Fall back to the register response user if /me fails
+    }
+
     const normalizedUser = {
-      ...userData,
-      role: userData.role,
+      ...fullUserData,
+      role: fullUserData.role,
     };
     setUser(normalizedUser);
 
