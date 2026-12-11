@@ -326,7 +326,7 @@ const handleUpdateLocation = async (locationData) => {
         </div>
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(18rem,1fr)] lg:gap-6">
         {/* Main Content */}
         <div className="min-w-0 space-y-4 sm:space-y-6">
          {/* Description */}
@@ -447,6 +447,11 @@ const handleUpdateLocation = async (locationData) => {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+      </div>
+
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 sm:grid-cols-2 2xl:grid-cols-4 lg:gap-6">
 
           {/* Attendees */}
           <Card>
@@ -595,7 +600,6 @@ const handleUpdateLocation = async (locationData) => {
             }}
             type="event"
           />
-        </div>
       </div>
 
       {/* RSVP Dialog */}
