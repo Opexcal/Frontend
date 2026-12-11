@@ -233,12 +233,12 @@ const handleUpdateEvent = async (updates) => {
 };
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-screen">Loading...</div>;
+    return <div className="flex min-h-[50vh] items-center justify-center">Loading...</div>;
   }
 
   if (!event) {
     return (
-      <div className="flex items-center justify-center h-screen">
+      <div className="flex min-h-[50vh] items-center justify-center">
         <div className="text-center">
           <p className="text-lg font-medium">Event not found</p>
           <Button className="mt-4" onClick={() => navigate("/calendar")}>
@@ -287,18 +287,18 @@ const handleUpdateLocation = async (locationData) => {
   }
 };
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="min-w-0 space-y-5 animate-fade-in sm:space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-start gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate(-1)}>
+      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-2 sm:gap-4">
+          <Button variant="ghost" size="icon" className="mt-0.5 shrink-0" onClick={() => navigate(-1)} aria-label="Back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
-          <div>
-            <h1 className="text-3xl font-display font-semibold text-foreground">
+          <div className="min-w-0 flex-1">
+            <h1 className="break-words text-2xl font-display font-semibold text-foreground sm:text-3xl">
               {event.title}
             </h1>
-            <div className="flex items-center gap-3 mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-3">
               <Badge variant="outline">{event.type}</Badge>
               {event.isRecurring && <Badge variant="secondary">Recurring</Badge>}
               {isEventPast && <Badge variant="secondary">Past Event</Badge>}
@@ -306,7 +306,7 @@ const handleUpdateLocation = async (locationData) => {
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
           <Button variant="outline">
             <Share2 className="h-4 w-4 mr-2" />
             Share
@@ -326,9 +326,9 @@ const handleUpdateLocation = async (locationData) => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[70%_30%] gap-6">
+      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-6">
         {/* Main Content */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
          {/* Description */}
 <Card>
   <CardHeader>
@@ -356,7 +356,7 @@ const handleUpdateLocation = async (locationData) => {
                 <CardTitle>Your RSVP</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <Badge variant={
                     rsvpStatus === "accepted" ? "default" :
                     rsvpStatus === "declined" ? "destructive" :
@@ -367,7 +367,7 @@ const handleUpdateLocation = async (locationData) => {
                     {rsvpStatus === "pending" && <AlertCircle className="h-4 w-4 mr-2" />}
                     {rsvpStatus.charAt(0).toUpperCase() + rsvpStatus.slice(1)}
                   </Badge>
-                  <Button onClick={() => setIsRSVPDialogOpen(true)}>
+                  <Button className="w-full sm:w-auto" onClick={() => setIsRSVPDialogOpen(true)}>
                     Update RSVP
                   </Button>
                 </div>
@@ -393,7 +393,7 @@ const handleUpdateLocation = async (locationData) => {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-4 sm:space-y-6">
           {/* Event Info */}
           <Card>
             <CardHeader>
@@ -406,7 +406,7 @@ const handleUpdateLocation = async (locationData) => {
                   Date & Time
                 </p>
                 <div className="text-sm space-y-1">
-                  <p>{format(parseISO(event.start), "EEEE, MMMM d, yyyy")}</p>
+                  <p className="break-words">{format(parseISO(event.start), "EEEE, MMMM d, yyyy")}</p>
                   <p className="text-muted-foreground">
                     {format(parseISO(event.start), "h:mm a")} - {format(parseISO(event.end), "h:mm a")}
                   </p>
@@ -435,14 +435,14 @@ const handleUpdateLocation = async (locationData) => {
               <CardTitle>Organizer</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <Avatar className="h-10 w-10">
                   <AvatarImage src={event.organizer?.avatar} />
                   <AvatarFallback>{event.organizer?.name?.[0] || 'U'}</AvatarFallback>
                 </Avatar>
-                <div>
-                  <p className="font-medium text-sm">{event.organizer?.name || 'Unknown'}</p>
-                  <p className="text-xs text-muted-foreground">{event.organizer?.email || ''}</p>
+                <div className="min-w-0">
+                  <p className="break-words text-sm font-medium">{event.organizer?.name || 'Unknown'}</p>
+                  <p className="break-all text-xs text-muted-foreground">{event.organizer?.email || ''}</p>
                 </div>
               </div>
             </CardContent>
@@ -475,14 +475,14 @@ const handleUpdateLocation = async (locationData) => {
               <div className="space-y-3 max-h-96 overflow-y-auto">
                 {event.attendees && event.attendees.length > 0 ? (
                   event.attendees.map((attendee, index) => (
-                    <div key={attendee._id || index} className="flex items-center gap-3">
+                    <div key={attendee._id || index} className="flex min-w-0 items-center gap-3">
                       <Avatar className="h-8 w-8">
                         <AvatarFallback>{attendee.name?.[0] || 'U'}</AvatarFallback>
                       </Avatar>
-                      <div>
-                        <p className="font-medium text-sm">{attendee.name || 'User'}</p>
+                      <div className="min-w-0">
+                        <p className="break-words text-sm font-medium">{attendee.name || 'User'}</p>
                         {attendee.email && (
-                          <p className="text-xs text-muted-foreground">{attendee.email}</p>
+                          <p className="break-all text-xs text-muted-foreground">{attendee.email}</p>
                         )}
                       </div>
                     </div>
